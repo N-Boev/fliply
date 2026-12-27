@@ -1,0 +1,6 @@
+{
+  "name":"fliply-book",
+  "private":true,
+  "scripts":{"test":"node --test test.cjs","build":"node build.cjs"},
+  "devDependencies":{"esbuild":"0.25.12","@supabase/supabase-js":"2.89.0"}
+}
