@@ -13,7 +13,6 @@
 #crop{display:none;width:45%;margin:auto;border:4px solid;border-radius:15px}
 #rim{height:46px;padding:4px}
 #maker input[type=range]{padding:0;accent-color:#33715c}
-.ownedWord{padding:14px 0;border-bottom:1px solid #ddd;width:100%;justify-content:start;text-align:left;overflow-wrap:anywhere}
 #practiceOne:disabled,#make:disabled{opacity:.45}
 #card.customArt .art{background:var(--photo) center/cover}
 
@@ -32,3 +31,32 @@
 .tile progress::-webkit-progress-bar{background:#d9dad1}
 .tile progress::-webkit-progress-value{background:#219763}
 .gold progress::-webkit-progress-value{background:#d19914}
+
+/* Only the word region scrolls. Keep the dialog controls outside its paint area. */
+#modal[open]:has(#owned){display:flex;flex-direction:column;overflow:hidden;padding:12px 16px 16px;max-height:90dvh}
+#modal:has(#owned)::backdrop{backdrop-filter:none;background:#19191d73}
+#modal:has(#owned) .bar{margin:0;display:block}
+#modal:has(#owned) .icon{position:absolute;top:8px;right:12px;width:44px;height:44px}
+#modal:has(#owned) h2{font-size:clamp(20px,5.8vw,25px);line-height:1.2;overflow-wrap:anywhere;margin:4px 0}
+#modal:has(#owned) #err:empty{display:none}
+#backAlbum{align-self:flex-start;height:38px;flex:none;color:#525351;font-size:15px}
+.bookSummary{font-size:14px;color:#61615d;padding:2px 0 14px}
+#owned{overflow:auto;overscroll-behavior-y:contain;min-height:0;scrollbar-width:thin;scrollbar-color:#b3b4ab transparent;border-radius:16px}
+.ownedWord{width:100%;text-align:left;justify-content:space-between;padding:11px 12px;border-radius:16px;background:var(--tint);transition:none;content-visibility:auto;contain-intrinsic-block-size:auto 44px}
+.ownedWord+.ownedWord{margin-top:7px}
+.ownedWord:active{scale:1;opacity:.78}
+.ownedWord>span{min-width:0;overflow-wrap:anywhere}
+.ownedWord strong{display:block;font-size:17px;line-height:1.24;letter-spacing:-.3px}
+.ownedWord span span{display:block;margin-top:3px;font-size:14px;font-weight:400;line-height:1.3;color:#444948}
+.ownedWord small{background:var(--badge);color:var(--label);border-radius:20px;white-space:nowrap;font-size:12px;padding:6px 9px}
+.ownedWord.status0{--tint:#e7f1ff;--badge:#cce3ff;--label:#144da0}
+.ownedWord.status1{--tint:#fff4c9;--badge:#ffe58a;--label:#764d00}
+.ownedWord.status2{--tint:#e1f6ea;--badge:#bfedd4;--label:#07623d}
+#practiceOne{flex:none}
+#practiceOne svg{width:18px;height:18px;fill:currentColor}
+@media(max-height:500px){
+ #modal[open]:has(#owned){max-height:96dvh;padding-block:4px 8px}
+ #modal:has(#owned) h2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .bookSummary{padding-bottom:5px}
+ #practiceOne{margin-top:6px;min-height:40px;padding-block:6px}
+}
