@@ -43,7 +43,8 @@ async function syncBook(){
     const next=merged.concat(data.filter(w=>w.demo&&!merged.some(x=>same(x,w))))
     localStorage.setItem(key,JSON.stringify(next))
     data=next
-    baseline=merged
+    // Keep the sync snapshot separate from the mutable training cards.
+    baseline=merged.map(word=>({...word}))
     localStorage.setItem(cloudKey,JSON.stringify({uid,baseline}))
     render()
     if(!picturesOK)return statusCloud('Слова сохранены. Шаблоны ожидают синхронизации.')
