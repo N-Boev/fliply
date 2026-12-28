@@ -5,7 +5,7 @@ function statusCloud(text){
   statusText=text
   if($('cloudState'))$('cloudState').textContent=text
 }
-function snapshot(){return data.filter(w=>!w.demo).map(({id,en,ru,k})=>({id,en,ru,k}))}
+function snapshot(){return data.filter(w=>!w.demo).map(({id,en,ru,k,template})=>({id,en,ru,k,template:template||"raph"}))}
 function scheduleCloud(delay=700){
   if(!client)return
   clearTimeout(scheduled)
@@ -22,6 +22,7 @@ async function syncBook(){
     if(!session){statusCloud('Войди для синхронизации');return}
     const uid=session.user.id
     if(uid!==account){statusCloud('Подтверди подключение словаря');return}
+    const picturesOK=await syncPictures(uid).catch(()=>false)
     const current=JSON.stringify(data)
     if(localStorage.getItem(key)!==current){statusCloud('Проверь сохранение или перезапусти приложение');return}
     const left=snapshot()
@@ -32,7 +33,7 @@ async function syncBook(){
     if(!rows.every(w=>typeof w.id==='string'&&typeof w.en==='string'&&typeof w.ru==='string'&&[0,1,2].includes(w.k)))throw Error()
     if(account!==uid||JSON.stringify(data)!==current)return scheduleCloud()
     const merged=mergeBook(baseline,left,rows)
-    const canonical=words=>JSON.stringify(words.map(w=>[w.id,w.en,w.ru,w.k]).sort((a,b)=>a[0].localeCompare(b[0])))
+    const canonical=words=>JSON.stringify(words.map(w=>[w.id,w.en,w.ru,w.k,w.template||"raph"]).sort((a,b)=>a[0].localeCompare(b[0])))
     if(canonical(merged)!==canonical(rows)){
       const write=remote?await table().update({revision:remote.revision+1,words:merged}).eq('owner',uid).eq('revision',remote.revision).select('revision'):await table().insert({owner:uid,words:merged}).select('revision')
       if(write.error?.code==='23505'||(!write.error&&!write.data.length))return scheduleCloud()
@@ -45,6 +46,7 @@ async function syncBook(){
     baseline=merged
     localStorage.setItem(cloudKey,JSON.stringify({uid,baseline}))
     render()
+    if(!picturesOK)return statusCloud('Слова сохранены. Шаблоны ожидают синхронизации.')
     statusCloud('Синхронизировано · '+new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}))
   }finally{busy=false}
 }
