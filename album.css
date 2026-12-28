@@ -1,0 +1,33 @@
+#collection{background:#e8e7df;border-radius:20px;padding:10px 15px;font-size:14px;gap:7px}
+#collection svg{width:18px}
+#tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;margin:18px 0}
+.tile{display:grid;grid-template-columns:100%;text-align:left;gap:4px;font:13px Arial;color:#555}
+.tile strong{font-size:15px;color:#191918;overflow-wrap:anywhere}
+.poster{display:block;position:relative;aspect-ratio: .76;background:center/cover;border-radius:11px;border:3px solid var(--rim);box-shadow:0 3px 6px #0002;margin-bottom:4px}
+.poster small{position:absolute;bottom:0;left:0;padding:16px 6px 5px;color:white;width:100%;background:linear-gradient(transparent,#000d);border-radius:0 0 7px 7px;font-weight:bold}
+.tile progress{color:#36a976;accent-color:#36a976;width:100%;height:7px}
+.gold .poster,#card.gold .side{border-color:#ffcf39;box-shadow:0 0 0 2px #bc7c00,0 0 12px #f4cb48}
+.gold progress{accent-color:#cd9209}
+#pickCard{border-radius:16px;min-height:44px;font-size:15px;overflow-wrap:anywhere}
+#pickCard img{width:30px;height:39px;border-radius:5px;object-fit:cover}
+#crop{display:none;width:45%;margin:auto;border:4px solid;border-radius:15px}
+#rim{height:46px;padding:4px}
+#maker input[type=range]{padding:0;accent-color:#33715c}
+.ownedWord{padding:14px 0;border-bottom:1px solid #ddd;width:100%;justify-content:start;text-align:left;overflow-wrap:anywhere}
+#practiceOne:disabled,#make:disabled{opacity:.45}
+#card.customArt .art{background:var(--photo) center/cover}
+#card.customArt .answerText:before{background:linear-gradient(#12181c88,#070911bf),var(--photo) bottom/100% auto}
+#card.customArt:not(.gold) .side{border-color:var(--rim)}
+#card.customArt .mask path:first-child{fill:var(--rim)}
+#card.customArt .mask path:nth-child(2){fill:white;opacity:.2}
+#card.customArt .band{border-color:var(--rim)}
+@media(max-width:420px){dialog:has(#tiles){padding:15px}#collection{font-size:13px;padding:9px 10px}main .bar h1{font-size:clamp(23px,7vw,30px)}}
+#tiles .tile:only-child{grid-column:1/-1;grid-template-columns:45% 1fr;grid-template-rows:1fr auto auto auto 1fr;gap:6px 15px;align-items:center;font-size:16px;background:#eeeee7;border-radius:20px;padding:12px}
+#tiles .tile:only-child .poster{grid-row:1/6;margin:0}
+#tiles .tile:only-child strong{font-size:20px;align-self:end}
+#tiles .tile:only-child>small{align-self:start}
+#tiles .tile:only-child progress{height:11px}
+.tile progress{appearance:none;background:#d9dad1;border:none;border-radius:10px;overflow:hidden}
+.tile progress::-webkit-progress-bar{background:#d9dad1}
+.tile progress::-webkit-progress-value{background:#219763}
+.gold progress::-webkit-progress-value{background:#d19914}

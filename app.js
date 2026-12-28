@@ -27,12 +27,12 @@ function tags(fn){return names.map((n,k)=>'<button class="tag" '+style(k)+' oncl
 function move(i){pop(data[i].en,tags('mark'));window.mark=k=>{data[i].k=k;modal.close();save()}}
 function edit(i=-1){
 let w=data[i]||{en:'',ru:'',k:Math.max(filter,0)}
-pop(i<0?'Добавить слово':'Изменить слово','<form id="form"><label>Английское слово или фраза<input id="en" lang="en" autocapitalize="none" required placeholder="to catch up" value="'+esc(w.en)+'"></label><label>Перевод<input required id="ru" placeholder="наверстать" value="'+esc(w.ru)+'"></label><label>Список<select id="status">'+names.map((n,k)=>'<option '+(w.k===k?'selected':'')+'>'+n+'</option>').join('')+'</select></label><button class="dark">Сохранить</button></form>'+(i<0?'<button class="link" onclick="bulk()">Вставить из заметок</button>':'<button class="link red" id="remove">Удалить слово</button>'))
-if(i>=0)$('remove').onclick=()=>{if(confirm('Удалить «'+w.en+'»?')){data.splice(i,1);modal.close();save()}}
+pop(i<0?'Добавить слово':'Изменить слово','<form id="form"><label>Английское слово или фраза<input id="en" lang="en" autocapitalize="none" required placeholder="to catch up" value="'+esc(w.en)+'"></label><label>Перевод<input required id="ru" placeholder="наверстать" value="'+esc(w.ru)+'"></label><label>Список<select id="status">'+names.map((n,k)=>'<option '+(w.k===k?'selected':'')+'>'+n+'</option>').join('')+'</select></label><button type="button" class="light" id="pickCard"></button><button class="dark">Сохранить</button></form>'+(i<0?'<button class="link" onclick="bulk()">Вставить из заметок</button>':'<button class="link red" id="remove">Удалить слово</button>'))
+const selectedTemplate=setupSelection(w,i>=0);if(i>=0)$('remove').onclick=()=>{if(confirm('Удалить «'+w.en+'»?')){data.splice(i,1);modal.close();save()}}
 $('form').onsubmit=e=>{e.preventDefault();let en=$('en').value.trim(),ru=$('ru').value.trim(),k=$('status').selectedIndex
 if(!en||!ru)return $('err').textContent='Заполни оба поля'
 if(data.some(x=>x!==w&&same(x,{en,ru})))return $('err').textContent='Такая пара уже есть'
-if(i<0){data.unshift({en,ru,k});filter=-1;$('q').value=''}else data[i]={en,ru,k,id:w.id}
+const template=selectedTemplate();if(i<0){data.unshift({en,ru,k,template});filter=-1;$('q').value=''}else data[i]={en,ru,k,id:w.id,template}
 modal.close();save();notify('Сохранено')}}
 function same(a,b){return a.en.toLowerCase()===b.en.toLowerCase()&&a.ru.toLowerCase()===b.ru.toLowerCase()}
 function bulk(){
@@ -44,14 +44,15 @@ if(!m||!m[1].trim()||!m[2].trim())return bad.push(i+1)
 let w={en:m[1].trim(),ru:m[2].trim(),k:0}
 if([...data,...a].some(x=>same(x,w)))skip++;else a.push(w)})
 if(bad.length||!a.length)return $('err').textContent=bad.length?'Проверь строки № '+bad.join(', '):skip?'Все пары уже есть':'Вставь список'
-data=a.concat(data);filter=-1;$('q').value='';save();modal.close();notify('Добавлено '+a.length+' · Повторов '+skip)}}
+distribute(a);data=a.concat(data);filter=-1;$('q').value='';save();modal.close();notify('Добавлено '+a.length+' · Повторов '+skip)}}
 $('options').onclick=()=>{pop('Мой словарь','<p id="connection" aria-live="polite"></p><button id="update" onclick="checkVersion()">Проверить обновления</button><button class="dark" onclick="bulk()">Вставить из заметок</button><button class="light" id="backup">Скачать копию</button><button class="light" onclick="document.getElementById(\'file\').click()">Загрузить копию</button><input hidden type="file" id="file" accept=".json"><p>Копия словаря хранится на устройстве. Загрузка копии добавит недостающие пары, сохранив текущие отметки у совпадающих слов.</p>'+(data.some(w=>w.demo)?'<button id="clear" class="link red">Убрать примеры</button>':''))
 showConnection();cloudMenu();$('backup').onclick=()=>{let a=document.createElement('a');a.download='Fliply.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-$('file').onchange=async e=>{try{let a=JSON.parse(await e.target.files[0].text());if(!Array.isArray(a)||!a.every(w=>typeof w.en==='string'&&typeof w.ru==='string'&&[0,1,2].includes(w.k)))throw Error();let n=data.length;for(let w of a)if(!data.some(x=>same(x,w)))data.push({en:w.en,ru:w.ru,k:w.k,demo:w.demo===true});modal.close();choose(-1);save();notify('Добавлено '+(data.length-n))}catch{$('err').textContent='Не удалось открыть копию'}}
+$('file').onchange=async e=>{try{let a=JSON.parse(await e.target.files[0].text());if(!Array.isArray(a)||!a.every(w=>typeof w.en==='string'&&typeof w.ru==='string'&&[0,1,2].includes(w.k)))throw Error();let n=data.length;for(let w of a)if(!data.some(x=>same(x,w)))data.push({en:w.en,ru:w.ru,k:w.k,demo:w.demo===true,template:typeof w.template==="string"?w.template:"raph"});modal.close();choose(-1);save();notify('Добавлено '+(data.length-n))}catch{$('err').textContent='Не удалось открыть копию'}}
 if($('clear'))$('clear').onclick=()=>{if(confirm('Убрать демонстрационные слова?')){data=data.filter(w=>!w.demo);modal.close();save()}}}
-$('train').onclick=()=>{
-let a=visible(),i=0,counts=[0,0,0]
-if(filter<0&&!$('q').value.trim()&&a.some(w=>w.k!==2))a=a.filter(w=>w.k!==2)
+$('train').onclick=()=>trainWords()
+function trainWords(group){
+let a=group||visible(),i=0,counts=[0,0,0]
+if(!group&&filter<0&&!$('q').value.trim()&&a.some(w=>w.k!==2))a=a.filter(w=>w.k!==2)
 if(!a.length)return notify('В списке пока нет слов')
 for(let j=a.length-1;j>0;j--){let r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}
 function step(){
@@ -62,7 +63,7 @@ const example=w.example&&typeof w.example==='string'?w.example:examples.get(w.en
 pop('Тренировка','<button id="card" aria-pressed="false"><span class="turner"><span class="side front">'+
   '<svg class=mask viewBox="0 0 500 180"><path fill="#aa2022" stroke="#151310" stroke-width="8" d="M-20 0L175 37 250 64 335 30 530 2 490 108 293 131 250 110 190 135 0 98Z"/><path fill="#ed3730" d="M0 10L160 40 242 80 94 43 0 37M500 12L310 44 260 78 430 35Z"/><path fill="ivory" stroke="#100f12" stroke-width="12" d="M105 54Q165 62 221 103Q129 120 105 54M395 54Q335 62 279 103Q371 120 395 54"/></svg><span class="band"><i>'+esc(w.en)+'</i></span><span class="hint">Нажми, чтобы проверить себя</span></span>'+
   '<span class="side back" aria-hidden="true"><span class="art"></span><span class="answerText"><i>'+esc(w.en)+'</i><i class="translation">'+esc(w.ru)+'</i>'+(example?'<span class="example">'+esc(example)+'</span>':'')+'</span></span></span></button><div id="actions"></div>')
-const card=$('card')
+const card=$('card');decorate(card,w)
 function fit(){
  if(!card.isConnected)return
  const size=card.clientWidth
