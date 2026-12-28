@@ -9,3 +9,38 @@ test('Edit survives concurrent deletion',()=>assert.deepEqual(merge([a],[],[a2])
 test('Two different translations preserved',()=>assert.equal(merge([a],[{...a,ru:'небосвод'}],[{...a,ru:'небеса'}]).length,2))
 test('Remote card selection survives unchanged local book',()=>assert.equal(merge([a],[a],[{...a,template:'custom'}])[0].template,'custom'))
 test('Independent status and template changes merge',()=>assert.deepEqual(merge([a],[a2],[{...a,template:'custom'}]),[{...a2,template:'custom'}]))
+test('Training after sync persists through two more syncs and a restart',async()=>{
+  const vm=require('node:vm')
+  const src=require('node:fs').readFileSync(__dirname+'/docs/cloud.js','utf8')
+  let remote={revision:1,words:[0,1,2,2].map((k,i)=>({id:String(i),en:'word'+i,ru:'слово'+i,k,template:'raph'}))}
+  const db=new Map([['book-cloud','{"uid":"me"}'],['book',JSON.stringify(remote.words)]])
+  const localStorage={getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)}
+  const client={auth:{getSession:async()=>({data:{session:{user:{id:'me'}}}})},from:()=>({
+    select(){return this},eq(){return this},maybeSingle:async()=>({data:structuredClone(remote)}),
+    update(value){remote=structuredClone(value);return {eq(){return this},select:async()=>({data:[{}]})}}
+  })}
+  const noop=()=>{}
+  function start(){
+    const ctx={localStorage,mergeBook:merge,key:'book',data:JSON.parse(db.get('book')),modal:{open:false},
+      document:{addEventListener:noop},navigator:{onLine:true},window:{supabase:{createClient:()=>client}},
+      fliplyCloud:{url:'https://test.supabase.co',publishableKey:'sb_publishable_test'},
+      syncPictures:async()=>true,addEventListener:noop,setInterval:noop,clearTimeout:noop,setTimeout:noop,
+      render:noop,$:noop,warn:()=>assert.fail('initialization')}
+    vm.runInNewContext(src,ctx)
+    return ctx
+  }
+  let app=start()
+  await app.syncBook()
+  for(const w of app.data)w.k=2
+  db.set('book',JSON.stringify(app.data))
+  await app.syncBook()
+  await app.syncBook()
+  assert.equal(remote.words.filter(w=>w.k===2).length,4)
+  app=start()
+  await app.syncBook()
+  assert.equal(app.data.filter(w=>w.k===2).length,4)
+  app.data[0].k=1
+  db.set('book',JSON.stringify(app.data))
+  await app.syncBook()
+  assert.equal(remote.words[0].k,1)
+})

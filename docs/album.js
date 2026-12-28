@@ -60,7 +60,7 @@ function tile(t,click){
  const pct=t.total?Math.floor(t.done*100/t.total):0
  const el=document.createElement('button')
  el.type='button';el.className='tile'+(pct===100?' gold':'')
- el.innerHTML='<span class="poster"><small>№ '+(t.index+1)+'</small></span><strong>'+esc(t.title)+'</strong><span>'+amount(t.total)+'</span><progress max="100" value="'+pct+'"></progress><small>Знаю '+pct+'%</small>'
+ el.innerHTML='<span class="poster"><small>№ '+(t.index+1)+'</small></span><strong>'+esc(t.title)+'</strong><span>'+amount(t.total)+'</span><progress max="100" value="'+pct+'"></progress><small>Знаю '+t.done+' из '+t.total+' · '+pct+'%</small>'
  const art=el.firstChild
  art.style.backgroundImage='url("'+t.picture+'")'
  if(t.index===0){art.style.backgroundSize='auto 225%';art.style.backgroundPosition='40% 32%'}
@@ -91,7 +91,7 @@ function detail(t){
  $('practiceOne').onclick=()=>trainWords(list)
  $('backAlbum').onclick=()=>collection()
  for(const w of list){
- const b=document.createElement('button');b.className='ownedWord';b.textContent=w.en+' — '+w.ru;b.onclick=()=>edit(data.indexOf(w));$('owned').append(b)
+ const b=document.createElement('button');b.className='ownedWord';b.textContent=w.en+' — '+w.ru+' · '+names[w.k];b.onclick=()=>edit(data.indexOf(w));$('owned').append(b)
  }
 }
 function setupSelection(w,editing){
