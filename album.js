@@ -73,14 +73,16 @@ async function collection(pick){
  (pick?'<button class="dark" id="autoPick">Выбрать автоматически</button><p>Сначала показаны карточки с наименьшим числом слов.</p>':'<button class="dark" id="newTemplate">＋ Создать шаблон</button><p>Считаем твои слова без примеров. Золотая рамка появится, когда выучишь все слова карточки.</p>')+
  '<select id="sortAlbum" aria-label="Сортировка"><option>Меньше слов</option><option>Больше слов</option><option>По имени</option><option>По редкости</option><option>По номеру</option></select><div id="tiles"></div>'
  d.innerHTML=body;if(!d.open)d.showModal();d.scrollTop=0
- $('exitAlbum').onclick=()=>d.close()
- if(pick)$('autoPick').onclick=()=>{pick('');d.close()}
- else $('newTemplate').onclick=createTemplate
+ const inside=id=>d.querySelector('#'+id)
+ if(pick)d.onclose=()=>{if(!d.open)d.replaceChildren()}
+ inside('exitAlbum').onclick=()=>d.close()
+ if(pick)inside('autoPick').onclick=()=>{pick('');d.close()}
+ else inside('newTemplate').onclick=createTemplate
  const paint=()=>{
- const a=stats().sort([(a,b)=>a.total-b.total,(a,b)=>b.total-a.total,(a,b)=>a.title.localeCompare(b.title,'ru'),(a,b)=>b.rarity-a.rarity,(a,b)=>a.index-b.index][$('sortAlbum').selectedIndex])
- $('tiles').replaceChildren(...a.map((t,i)=>{const el=tile(t,()=>{if(pick){pick(t.id);d.close()}else detail(t)});if(pick&&a.length>1&&i<5&&!$('sortAlbum').selectedIndex)el.firstChild.firstChild.textContent='★ № '+(t.index+1);return el}))
+ const a=stats().sort([(a,b)=>a.total-b.total,(a,b)=>b.total-a.total,(a,b)=>a.title.localeCompare(b.title,'ru'),(a,b)=>b.rarity-a.rarity,(a,b)=>a.index-b.index][inside('sortAlbum').selectedIndex])
+ inside('tiles').replaceChildren(...a.map((t,i)=>{const el=tile(t,()=>{if(pick){pick(t.id);d.close()}else detail(t)});if(pick&&a.length>1&&i<5&&!inside('sortAlbum').selectedIndex)el.firstChild.firstChild.textContent='★ № '+(t.index+1);return el}))
  }
- $('sortAlbum').onchange=paint;paint()
+ inside('sortAlbum').onchange=paint;paint()
 }
 function detail(t){
  const list=data.filter(w=>!w.demo&&assigned(w)===t.id)
