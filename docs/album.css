@@ -16,10 +16,11 @@
 .ownedWord{padding:14px 0;border-bottom:1px solid #ddd;width:100%;justify-content:start;text-align:left;overflow-wrap:anywhere}
 #practiceOne:disabled,#make:disabled{opacity:.45}
 #card.customArt .art{background:var(--photo) center/cover}
-#card.customArt .answerText:before{background:linear-gradient(#12181c88,#070911bf),var(--photo) bottom/100% auto}
+
 #card.customArt:not(.gold) .side{border-color:var(--rim)}
-#card.customArt .mask path:first-child{fill:var(--rim)}
-#card.customArt .mask path:nth-child(2){fill:white;opacity:.2}
+
+
+#card.customArt .foil,#card.customArt .seven{display:none}
 #card.customArt .band{border-color:var(--rim)}
 @media(max-width:420px){dialog:has(#tiles){padding:15px}#collection{font-size:13px;padding:9px 10px}main .bar h1{font-size:clamp(23px,7vw,30px)}}
 #tiles .tile:only-child{grid-column:1/-1;grid-template-columns:45% 1fr;grid-template-rows:1fr auto auto auto 1fr;gap:6px 15px;align-items:center;font-size:16px;background:#eeeee7;border-radius:20px;padding:12px}

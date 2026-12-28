@@ -1,5 +1,21 @@
 const baseCard='raph',rarities=['Обычная','Редкая','Суперредкая','Ультраредкая']
-const album=[{id:baseCard,title:'Рафаэль',color:'#b83124',picture:'./raphael.webp',rarity:0}]
+const album=[{id:baseCard,title:'Криштиану Роналду',color:'#353234',picture:'./cr7-0.jpg',rarity:0}]
+// Keep the original template ID so existing dictionaries retain their progress.
+function assignShots(words){
+ for(const demo of [false,true]){
+   const counts=[0,0,0,0,0], pending=[]
+   for(const w of words){
+     if(!!w.demo!==demo||assigned(w)!==baseCard)continue
+     if(Number.isInteger(w.shot)&&w.shot>=1&&w.shot<=counts.length)counts[w.shot-1]++
+     else pending.push(w)
+   }
+   for(const w of pending.reverse()){
+     const index=counts.indexOf(Math.min(...counts))
+     w.shot=index+1
+     counts[index]++
+   }
+ }
+}
 const assigned=w=>w.template||baseCard
 const dbReady=new Promise((resolve,reject)=>{
  const req=indexedDB.open(key+'-album',1)
@@ -63,7 +79,7 @@ function tile(t,click){
  el.innerHTML='<span class="poster"><small>№ '+(t.index+1)+'</small></span><strong>'+esc(t.title)+'</strong><span>'+amount(t.total)+'</span><progress max="100" value="'+pct+'"></progress><small>Знаю '+t.done+' из '+t.total+' · '+pct+'%</small>'
  const art=el.firstChild
  art.style.backgroundImage='url("'+t.picture+'")'
- if(t.index===0){art.style.backgroundSize='auto 225%';art.style.backgroundPosition='40% 32%'}
+ if(t.index===0){art.style.backgroundPosition='center 74%'}
  el.style.setProperty('--rim',t.color);el.onclick=click;return el
 }
 async function collection(pick){
@@ -113,10 +129,18 @@ function decorate(card,w){
  const group=stats().find(x=>x.id===t.id)
  const gold=group.total&&group.total===group.done
  if(gold)card.classList.add('gold')
- if(t.id===baseCard)return
+ if(t.id===baseCard){
+   card.style.setProperty('--photo','url("./cr7-'+w.shot+'.jpg")')
+   card.style.setProperty('--focus', ['','78%','100%','100%','100%','95%'][w.shot])
+   return
+ }
  card.classList.add('customArt')
  card.style.setProperty('--photo','url("'+t.picture+'")')
  card.style.setProperty('--rim',t.color)
+}
+if(data.some(w=>assigned(w)===baseCard&&!w.shot)){
+ assignShots(data)
+ try{localStorage.setItem(key,JSON.stringify(data))}catch{warn()}
 }
 function createTemplate(){
  pop('Новый шаблон','<form id="maker"><label>Имя персонажа<input id="hero" required maxlength="60" placeholder="Название карточки"></label><label>Изображение<input type="file" id="photo" accept="image/*" required></label><canvas id="crop" width="510" height="670"></canvas><div id="sliders" hidden></div><label>Цвет рамки<input type="color" id="rim" value="#34845b"></label><label>Редкость<select id="rarity">'+rarities.map(x=>'<option>'+x+'</option>').join('')+'</select></label><button class="dark" id="make" disabled>Сохранить шаблон</button></form><button class="link" id="cancelMaker">Назад</button>')

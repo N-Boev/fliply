@@ -7,17 +7,26 @@ dialog:has(#card) #err:empty{display:none}
 #card .turner{transform-style:preserve-3d;transition:transform .49s cubic-bezier(.22,.74,.24,1)}
 #card.reveal .turner{transform:rotateY(180deg)}
 #card .side{backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:4cqw;font:700 5cqw FlipOswald,Arial,sans-serif;text-align:center;text-transform:uppercase;box-shadow:0 6px 12px #1112}
-#card .front{transform:rotateY(0);background:radial-gradient(#0006 23%,transparent 25%) 0 0/1.1cqw 1.1cqw,repeating-conic-gradient(from 25deg,#162b20 0 8deg,#213b27 8deg 15deg);border:1.5cqw solid #c9ab4a}
-.front:before{content:'';position:absolute;inset:3%;border:.45cqw solid #d5b351}
-#card .mask{width:100%;position:absolute;left:0;top:7%;height:31%}
-#card .band{position:absolute;top:52%;transform:translateY(-50%) skewY(-5deg);background:#101718;width:100%;border-block:1cqw solid #dfb942;padding:5cqw 4cqw;box-shadow:0 2cqw #0009;display:grid;place-items:center}
-#card i{display:block;font-style:normal;transform:skew(-9deg);overflow-wrap:anywhere;line-height:1.18;max-width:100%;min-width:0}
-.band i{text-shadow:.6cqw .8cqw #aa2521,1cqw 1.2cqw #000}
-#card .hint{position:absolute;width:100%;bottom:14%;color:#fff3cb;font:4.6cqw Arial;text-transform:none;left:0}
-#card .back{transform:rotateY(180deg);background:#ad7422;border:1cqw solid #cfaa42;isolation:isolate}
-#card .art{position:absolute;inset:0;background:url(./raphael.webp) center 76%/100% 125% no-repeat;box-shadow:inset 0 0 4cqw #14151b65}
-#card .answerText:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(155deg,#111a1f91,#080b12ac),url(./raphael.webp) center 92.5%/100% 278% no-repeat;filter:blur(3.8cqw);transform:scale(1.25)}
-#card .answerText{overflow:hidden;position:absolute;bottom:0;left:0;right:0;min-height:45%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.6cqw;padding:3cqw 4cqw;background:linear-gradient(155deg,#111a1f36,#080b1255);border-top:1px solid #fff9;box-shadow:inset 0 1px 1px #fff3,0 -1cqw 4cqw #0003;border-radius:6cqw 6cqw 0 0;-webkit-backdrop-filter:blur(5cqw) saturate(135%);backdrop-filter:blur(5cqw) saturate(135%);text-shadow:0 2px 6px #0009}
+
+#card .front{
+ background:linear-gradient(124deg,#ffffff06 19%,transparent 19% 73%,#eac18209 73%),
+ repeating-linear-gradient(124deg,transparent 0 1.1cqw,#fff1 1.16cqw,transparent 1.24cqw),
+ radial-gradient(ellipse at 30% 5%,#373330,#17171a 45%,#09090c 84%) padding-box,
+ linear-gradient(130deg,#91602b,#ffecad 20%,#855720 48%,#ffeaad 80%,#956731) border-box;
+ border:1cqw solid transparent;transform:rotateY(0)
+}
+#card .front:before{content:'';position:absolute;inset:2.4cqw;border:1px solid #e8c98177;border-radius:2cqw}
+#card .foil,#card .seven{position:absolute;left:0;width:100%;transform:skewX(-11deg);color:transparent;background:linear-gradient(125deg,#a16a2a 32%,#fff5c3 48%,#c68b41 56%,#fff2b1 70%);background-clip:text;-webkit-background-clip:text}
+#card .foil{top:5%;font:italic 1000 7cqw Arial;letter-spacing:-.45cqw}
+#card .seven{font:700 105cqw/1 FlipOswald;top:3%;opacity:.39;-webkit-text-stroke:.35cqw #ffe1a0}
+#card .band{position:absolute;top:52%;transform:translateY(-50%);width:100%;padding:4cqw 6cqw;display:grid;place-items:center;background:linear-gradient(transparent,#09090c99,transparent)}
+#card i{display:block;font-style:normal;overflow-wrap:anywhere;line-height:1.18;max-width:100%;min-width:0}
+.band i{text-shadow:0 1cqw 4cqw #000,0 .4cqw #0008}
+#card .hint{position:absolute;width:100%;bottom:8%;color:#e6d3ac;font:4cqw Arial;text-transform:none;left:0}
+#card .hint:before{content:"";display:block;width:24%;height:1px;background:linear-gradient(90deg,transparent,#f4c274,transparent);margin:0 auto 4cqw}
+#card .back{transform:rotateY(180deg);background:#121216;border:1cqw solid #96753d;isolation:isolate}
+#card .art{position:absolute;inset:0;background:var(--photo,none) center var(--focus,50%)/cover no-repeat}
+#card .answerText{overflow:hidden;position:absolute;bottom:3cqw;left:3cqw;right:3cqw;min-height:33%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.6cqw;padding:3cqw 4cqw;background:linear-gradient(155deg,#11131c94,#06070dd6);border-top:1px solid #fff9;box-shadow:inset 0 1px 1px #fff3,0 -1cqw 4cqw #0003;border-radius:4cqw;-webkit-backdrop-filter:blur(5cqw) saturate(135%);backdrop-filter:blur(5cqw) saturate(135%);text-shadow:0 2px 6px #0009}
 #card .answerText i,#card .band i{width:100%;text-wrap:balance;line-height:1.1}
 #card .translation{color:#ffe27a}
 #card .example{display:block;font:italic 4.7cqw/1.26 Arial;text-transform:none;margin-top:1.2cqw}

@@ -5,7 +5,7 @@ function statusCloud(text){
   statusText=text
   if($('cloudState'))$('cloudState').textContent=text
 }
-function snapshot(){return data.filter(w=>!w.demo).map(({id,en,ru,k,template})=>({id,en,ru,k,template:template||"raph"}))}
+function snapshot(){return data.filter(w=>!w.demo).map(({id,en,ru,k,template,shot})=>({id,en,ru,k,shot,template:template||"raph"}))}
 function scheduleCloud(delay=700){
   if(!client)return
   clearTimeout(scheduled)
@@ -33,7 +33,8 @@ async function syncBook(){
     if(!rows.every(w=>typeof w.id==='string'&&typeof w.en==='string'&&typeof w.ru==='string'&&[0,1,2].includes(w.k)))throw Error()
     if(account!==uid||JSON.stringify(data)!==current)return scheduleCloud()
     const merged=mergeBook(baseline,left,rows)
-    const canonical=words=>JSON.stringify(words.map(w=>[w.id,w.en,w.ru,w.k,w.template||"raph"]).sort((a,b)=>a[0].localeCompare(b[0])))
+    if(typeof assignShots==="function")assignShots(merged)
+    const canonical=words=>JSON.stringify(words.map(w=>[w.id,w.en,w.ru,w.k,w.shot,w.template||"raph"]).sort((a,b)=>a[0].localeCompare(b[0])))
     if(canonical(merged)!==canonical(rows)){
       const write=remote?await table().update({revision:remote.revision+1,words:merged}).eq('owner',uid).eq('revision',remote.revision).select('revision'):await table().insert({owner:uid,words:merged}).select('revision')
       if(write.error?.code==='23505'||(!write.error&&!write.data.length))return scheduleCloud()
