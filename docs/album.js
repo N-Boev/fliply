@@ -102,13 +102,21 @@ async function collection(pick){
 }
 function detail(t){
  const list=data.filter(w=>!w.demo&&assigned(w)===t.id)
- pop(t.title,'<button class="link" id="backAlbum">← Коллекция</button><p>'+rarities[t.rarity]+' · '+amount(t.total)+' · Выучено '+t.done+'</p><button class="dark" id="practiceOne">Тренировать эту карточку</button><div id="owned"></div>')
+ pop(t.title,'<button id="backAlbum">‹ Коллекция</button><div class="bookSummary">'+rarities[t.rarity]+' · '+amount(t.total)+' · Выучено '+t.done+'</div><div id="owned" role="region" aria-label="Слова коллекции" tabindex="0"></div><button class="dark" id="practiceOne">'+icon('M7 4L20 12 7 20Z')+'Тренировать эту карточку</button>')
+ const panel=$('owned')
+ const bar=modal.querySelector('.bar')
+ bar.before($('backAlbum'))
  $('practiceOne').disabled=!list.length
  $('practiceOne').onclick=()=>trainWords(list)
  $('backAlbum').onclick=()=>collection()
- for(const w of list){
- const b=document.createElement('button');b.className='ownedWord';b.textContent=w.en+' — '+w.ru+' · '+names[w.k];b.onclick=()=>edit(data.indexOf(w));$('owned').append(b)
+ panel.innerHTML=list.map((w,i)=>
+   '<button class="ownedWord status'+w.k+'" data-position="'+i+'"><span><strong lang="en">'+esc(w.en)+'</strong><span>'+esc(w.ru)+'</span></span><small>'+names[w.k]+'</small></button>'
+ ).join('')||'<p>В этой коллекции пока нет слов.</p>'
+ panel.onclick=e=>{
+   const row=e.target.closest('.ownedWord')
+   if(row)edit(data.indexOf(list[row.dataset.position]))
  }
+ modal.scrollTop=0
 }
 function setupSelection(w,editing){
  let selected=editing?assigned(w):''

@@ -8,4 +8,4 @@ fs.writeFileSync('dist/config.js','const fliplyCloud='+JSON.stringify({url,publi
 const change=(f,a,b)=>fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(a,b))
 change('dist/index.html','<script src="config.js">','<script src="supabase.js"></script><script src="config.js">')
 change('dist/sw.js',"'/app.js',","'/supabase.js','/app.js',")
-change('dist/sw.js',"release='1.5.0'","release='1.5.0-"+Date.now()+"'")
+change('dist/sw.js',"release='1.5.1'","release='1.5.1-"+Date.now()+"'")
