@@ -12,7 +12,7 @@ let filter=-1,timer
 function notify(s){$('toast').hidden=false;$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2400)}
 function warn(){$('warn').textContent='Браузер не сохраняет изменения. Скачай копию через меню.'}
 try{data=JSON.parse(localStorage.getItem(key))||data}catch{warn()}
-function save(){try{for(const w of data)if(!w.id)w.id=crypto.randomUUID();localStorage.setItem(key,JSON.stringify(data));scheduleCloud()}catch{warn()}render()}
+function save(){try{assignShots(data);for(const w of data)if(!w.id)w.id=crypto.randomUUID();localStorage.setItem(key,JSON.stringify(data));scheduleCloud()}catch{warn()}render()}
 function visible(){return data.filter(w=>(filter<0||filter===w.k)&&(w.en+' '+w.ru).toLowerCase().includes($('q').value.trim().toLowerCase()))}
 function choose(i){filter=filter===i?-1:i;$('q').value='';render()}
 function render(){
@@ -32,7 +32,7 @@ const selectedTemplate=setupSelection(w,i>=0);if(i>=0)$('remove').onclick=()=>{i
 $('form').onsubmit=e=>{e.preventDefault();let en=$('en').value.trim(),ru=$('ru').value.trim(),k=$('status').selectedIndex
 if(!en||!ru)return $('err').textContent='Заполни оба поля'
 if(data.some(x=>x!==w&&same(x,{en,ru})))return $('err').textContent='Такая пара уже есть'
-const template=selectedTemplate();if(i<0){data.unshift({en,ru,k,template});filter=-1;$('q').value=''}else data[i]={en,ru,k,id:w.id,template}
+const template=selectedTemplate();if(i<0){data.unshift({en,ru,k,template});filter=-1;$('q').value=''}else data[i]={en,ru,k,id:w.id,shot:w.shot,template}
 modal.close();save();notify('Сохранено')}}
 function same(a,b){return a.en.toLowerCase()===b.en.toLowerCase()&&a.ru.toLowerCase()===b.ru.toLowerCase()}
 function bulk(){
@@ -47,10 +47,11 @@ if(bad.length||!a.length)return $('err').textContent=bad.length?'Проверь 
 distribute(a);data=a.concat(data);filter=-1;$('q').value='';save();modal.close();notify('Добавлено '+a.length+' · Повторов '+skip)}}
 $('options').onclick=()=>{pop('Мой словарь','<p id="connection" aria-live="polite"></p><button id="update" onclick="checkVersion()">Проверить обновления</button><button class="dark" onclick="bulk()">Вставить из заметок</button><button class="light" id="backup">Скачать копию</button><button class="light" onclick="document.getElementById(\'file\').click()">Загрузить копию</button><input hidden type="file" id="file" accept=".json"><p>Копия словаря хранится на устройстве. Загрузка копии добавит недостающие пары, сохранив текущие отметки у совпадающих слов.</p>'+(data.some(w=>w.demo)?'<button id="clear" class="link red">Убрать примеры</button>':''))
 showConnection();cloudMenu();$('backup').onclick=()=>{let a=document.createElement('a');a.download='Fliply.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-$('file').onchange=async e=>{try{let a=JSON.parse(await e.target.files[0].text());if(!Array.isArray(a)||!a.every(w=>typeof w.en==='string'&&typeof w.ru==='string'&&[0,1,2].includes(w.k)))throw Error();let n=data.length;for(let w of a)if(!data.some(x=>same(x,w)))data.push({en:w.en,ru:w.ru,k:w.k,demo:w.demo===true,template:typeof w.template==="string"?w.template:"raph"});modal.close();choose(-1);save();notify('Добавлено '+(data.length-n))}catch{$('err').textContent='Не удалось открыть копию'}}
+$('file').onchange=async e=>{try{let a=JSON.parse(await e.target.files[0].text());if(!Array.isArray(a)||!a.every(w=>typeof w.en==='string'&&typeof w.ru==='string'&&[0,1,2].includes(w.k)))throw Error();let n=data.length;for(let w of a)if(!data.some(x=>same(x,w)))data.push({en:w.en,ru:w.ru,k:w.k,demo:w.demo===true,shot:w.shot,template:typeof w.template==="string"?w.template:"raph"});modal.close();choose(-1);save();notify('Добавлено '+(data.length-n))}catch{$('err').textContent='Не удалось открыть копию'}}
 if($('clear'))$('clear').onclick=()=>{if(confirm('Убрать демонстрационные слова?')){data=data.filter(w=>!w.demo);modal.close();save()}}}
 $('train').onclick=()=>trainWords()
 function trainWords(group){
+assignShots(data)
 let a=group||visible(),i=0,counts=[0,0,0]
 if(!group&&filter<0&&!$('q').value.trim()&&a.some(w=>w.k!==2))a=a.filter(w=>w.k!==2)
 if(!a.length)return notify('В списке пока нет слов')
@@ -61,7 +62,7 @@ const w=a[i]
 const examples=new Map([['courage','It takes courage to try again.'],['dream','My dream is to travel the world.'],['apple','I packed an apple for lunch.'],['stand up for','Stand up for your friends.'],['determination','She never lost her determination.']])
 const example=w.example&&typeof w.example==='string'?w.example:examples.get(w.en.trim().toLowerCase())
 pop('Тренировка','<button id="card" aria-pressed="false"><span class="turner"><span class="side front">'+
-  '<svg class=mask viewBox="0 0 500 180"><path fill="#aa2022" stroke="#151310" stroke-width="8" d="M-20 0L175 37 250 64 335 30 530 2 490 108 293 131 250 110 190 135 0 98Z"/><path fill="#ed3730" d="M0 10L160 40 242 80 94 43 0 37M500 12L310 44 260 78 430 35Z"/><path fill="ivory" stroke="#100f12" stroke-width="12" d="M105 54Q165 62 221 103Q129 120 105 54M395 54Q335 62 279 103Q371 120 395 54"/></svg><span class="band"><i>'+esc(w.en)+'</i></span><span class="hint">Нажми, чтобы проверить себя</span></span>'+
+  '<span class="foil" aria-hidden="true">CR7</span><span class="seven" aria-hidden="true">7</span><span class="band"><i>'+esc(w.en)+'</i></span><span class="hint">Нажми, чтобы перевернуть</span></span>'+
   '<span class="side back" aria-hidden="true"><span class="art"></span><span class="answerText"><i>'+esc(w.en)+'</i><i class="translation">'+esc(w.ru)+'</i>'+(example?'<span class="example">'+esc(example)+'</span>':'')+'</span></span></span></button><div id="actions"></div>')
 const card=$('card');decorate(card,w)
 function fit(){
