@@ -1,0 +1,1 @@
+const fliplyCloud={"url":"https://ofsdyocjarxwtgsmijlx.supabase.co","publishableKey":"sb_publishable_jRtAhPbHCTa9BjdLdieOwA_6D2ENr1k"}
