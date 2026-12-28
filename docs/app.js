@@ -61,19 +61,20 @@ const examples=new Map([['courage','It takes courage to try again.'],['dream','M
 const example=w.example&&typeof w.example==='string'?w.example:examples.get(w.en.trim().toLowerCase())
 pop('Тренировка','<button id="card" aria-pressed="false"><span class="turner"><span class="side front">'+
   '<svg class=mask viewBox="0 0 500 180"><path fill="#aa2022" stroke="#151310" stroke-width="8" d="M-20 0L175 37 250 64 335 30 530 2 490 108 293 131 250 110 190 135 0 98Z"/><path fill="#ed3730" d="M0 10L160 40 242 80 94 43 0 37M500 12L310 44 260 78 430 35Z"/><path fill="ivory" stroke="#100f12" stroke-width="12" d="M105 54Q165 62 221 103Q129 120 105 54M395 54Q335 62 279 103Q371 120 395 54"/></svg><span class="band"><i>'+esc(w.en)+'</i></span><span class="hint">Нажми, чтобы проверить себя</span></span>'+
-  '<span class="side back" aria-hidden="true"><span class="art"></span><span class="answerText"><i>'+esc(w.en)+'</i><i class="translation">'+esc(w.ru)+'</i></span><span class="caption">'+(example?'<span class="example">'+esc(example)+'</span>':'')+'<i>Рафаэль</i></span></span></span></button><div id="actions"></div>')
+  '<span class="side back" aria-hidden="true"><span class="art"></span><span class="answerText"><i>'+esc(w.en)+'</i><i class="translation">'+esc(w.ru)+'</i>'+(example?'<span class="example">'+esc(example)+'</span>':'')+'</span></span></span></button><div id="actions"></div>')
 const card=$('card')
 function fit(){
  if(!card.isConnected)return
  const size=card.clientWidth
- for(const [selector,start] of [['.band i',18],['.answerText i',11],['.translation',8.5]]){
-  const el=card.querySelector(selector)
-  el.style.fontSize=Math.min(start,139/Math.max(1,...el.textContent.split(/\s+/).map(s=>s.length)))+'cqw'
- }
  const box=card.querySelector('.answerText')
- for(const zone of [box,card.querySelector('.band')]){
-   for(let j=0;j<25&&(zone.scrollHeight>zone.clientHeight+1||zone.clientHeight>size*.52||zone.scrollWidth>zone.clientWidth+1);j++){
-     zone.querySelectorAll('i').forEach(el=>el.style.fontSize=Math.max(11,parseFloat(getComputedStyle(el).fontSize)*.9)+'px')
+ const band=card.querySelector('.band')
+ for(const [el,start] of [[band.firstChild,18],[box.firstChild,15],[box.querySelector('.translation'),10]]){
+   const limit=size*(el.classList.contains('translation')?.22:.18)
+   let px=size*start/100
+   el.style.fontSize=px+'px'
+   while(px>14 && (el.offsetHeight>limit||el.scrollWidth>el.clientWidth+1)){
+     px-=.75
+     el.style.fontSize=px+'px'
    }
  }
 }
