@@ -44,3 +44,11 @@ test('Training after sync persists through two more syncs and a restart',async()
   await app.syncBook()
   assert.equal(remote.words[0].k,1)
 })
+test('A rating does not overwrite a new association on another device',()=>{
+ const change={...a,photo:'p',context:'in the park'}
+ assert.deepEqual(merge([a],[a2],[change]),[{...change,k:2}])
+ assert.deepEqual(merge([change],[{...change,k:2}],[a]),[a2])
+})
+test('Concurrent context and picture edits survive independently',()=>{
+ assert.deepEqual(merge([a],[{...a,context:'morning'}],[{...a,photo:'p'}]),[{...a,context:'morning',photo:'p'}])
+})
