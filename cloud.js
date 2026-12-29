@@ -5,7 +5,7 @@ function statusCloud(text){
   statusText=text
   if($('cloudState'))$('cloudState').textContent=text
 }
-function snapshot(){return data.filter(w=>!w.demo).map(({id,en,ru,k,template,shot})=>({id,en,ru,k,shot,template:template||"raph"}))}
+function snapshot(){return data.filter(w=>!w.demo).map(({id,en,ru,k,context,photo,template})=>({id,en,ru,k,context,photo,template:template==='raph'?undefined:template}))}
 function scheduleCloud(delay=700){
   if(!client)return
   clearTimeout(scheduled)
@@ -22,7 +22,6 @@ async function syncBook(){
     if(!session){statusCloud('Войди для синхронизации');return}
     const uid=session.user.id
     if(uid!==account){statusCloud('Подтверди подключение словаря');return}
-    const picturesOK=await syncPictures(uid).catch(()=>false)
     const current=JSON.stringify(data)
     if(localStorage.getItem(key)!==current){statusCloud('Проверь сохранение или перезапусти приложение');return}
     const left=snapshot()
@@ -33,9 +32,12 @@ async function syncBook(){
     if(!rows.every(w=>typeof w.id==='string'&&typeof w.en==='string'&&typeof w.ru==='string'&&[0,1,2].includes(w.k)))throw Error()
     if(account!==uid||JSON.stringify(data)!==current)return scheduleCloud()
     const merged=mergeBook(baseline,left,rows)
-    if(typeof assignShots==="function")assignShots(merged)
-    const canonical=words=>JSON.stringify(words.map(w=>[w.id,w.en,w.ru,w.k,w.shot,w.template||"raph"]).sort((a,b)=>a[0].localeCompare(b[0])))
+
+    const canonical=words=>JSON.stringify(words.map(w=>[w.id,w.en,w.ru,w.k,w.context||"",w.photo,w.template||"raph"]).sort((a,b)=>a[0].localeCompare(b[0])))
     if(canonical(merged)!==canonical(rows)){
+      try{await syncPictures(uid,merged,rows,'upload')}
+      catch{return statusCloud('Сохранено на устройстве. Фото не отправлено. Проверь сеть и место в облаке.')}
+      if(current!==JSON.stringify(data)||localStorage.getItem(key)!==current)return scheduleCloud()
       const write=remote?await table().update({revision:remote.revision+1,words:merged}).eq('owner',uid).eq('revision',remote.revision).select('revision'):await table().insert({owner:uid,words:merged}).select('revision')
       if(write.error?.code==='23505'||(!write.error&&!write.data.length))return scheduleCloud()
       if(write.error)throw write.error
@@ -48,12 +50,13 @@ async function syncBook(){
     baseline=merged.map(word=>({...word}))
     localStorage.setItem(cloudKey,JSON.stringify({uid,baseline}))
     render()
-    if(!picturesOK)return statusCloud('Слова сохранены. Шаблоны ожидают синхронизации.')
+    const picturesOK=await syncPictures(uid,merged,rows,'download').catch(()=>false)
+    if(!picturesOK)return statusCloud('Слова сохранены. Синхронизация фото не завершена.')
     statusCloud('Синхронизировано · '+new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}))
   }finally{busy=false}
 }
 function connectCloud(){
-  pop('Синхронизация','<p>Войди в личный аккаунт Fliply. При первом подключении слова с устройства и из облака объединятся. Примеры останутся на устройстве.</p><form id="login"><label>Электронная почта<input type="email" required autocomplete="username" id="email"></label><label>Пароль Fliply<input id="pass" type="password" required autocomplete="current-password"></label><button class="dark">Войти и объединить слова</button></form>')
+  pop('Синхронизация','<p>Войди в личный аккаунт Fliply. При первом подключении слова, контекст и фото с устройства и из облака объединятся. Примеры останутся на устройстве.</p><form id="login"><label>Электронная почта<input type="email" required autocomplete="username" id="email"></label><label>Пароль Fliply<input id="pass" type="password" required autocomplete="current-password"></label><button class="dark">Войти и объединить слова</button></form>')
   $('login').onsubmit=async e=>{
     e.preventDefault()
     const form=e.target

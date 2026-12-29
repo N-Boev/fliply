@@ -52,28 +52,84 @@ let filter=-1,timer
 function notify(s){$('toast').hidden=false;$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2400)}
 function warn(){$('warn').textContent='Браузер не сохраняет изменения. Скачай копию через меню.'}
 try{data=JSON.parse(localStorage.getItem(key))||data}catch{warn()}
-function save(){try{assignShots(data);for(const w of data)if(!w.id)w.id=crypto.randomUUID();localStorage.setItem(key,JSON.stringify(data));scheduleCloud()}catch{warn()}render()}
+function save(){try{for(const w of data)if(!w.id)w.id=crypto.randomUUID();localStorage.setItem(key,JSON.stringify(data));scheduleCloud()}catch{warn();return false}render();return true}
 function visible(){return data.filter(w=>(filter<0||filter===w.k)&&(w.en+' '+w.ru).toLowerCase().includes($('q').value.trim().toLowerCase()))}
 function choose(i){filter=filter===i?-1:i;$('q').value='';render()}
 function render(){
 $('decks').innerHTML=names.map((n,i)=>'<button class="deck '+(filter===i?'active':'')+'" '+style(i)+' onclick="choose('+i+')">'+n+'<b>'+data.filter(w=>w.k===i).length+'</b>'+deckArt(i)+icon('M6 18 18 6M6 6h12v12').replace('<svg','<svg class="arrow"')+'</button>').join('')
-let a=visible()
+let a=visible(),positions=new Map(data.map((w,i)=>[w,i]))
 $('all').innerHTML=(names[filter]||'Все слова')+' <span class="num">'+a.length+'</span>'+(filter>=0?' ×':'')
-$('list').innerHTML=a.map(w=>{let i=data.indexOf(w);return '<div class="row"><button class="icon audio" aria-label="Послушать" onclick="speak('+i+')">'+sound+'</button><button class="word" onclick="edit('+i+')"><strong>'+esc(w.en)+'</strong><span>'+esc(w.ru)+'</span></button><button class="tag" '+style(w.k)+' onclick="move('+i+')">'+names[w.k]+'</button><button class="icon more" aria-label="Изменить слово" onclick="edit('+i+')">'+more+'</button></div>'}).join('')||'<div class="empty">'+($('q').value?'Ничего не найдено':'Здесь пока нет слов')+'</div>'
+$('list').innerHTML=a.map(w=>{let i=positions.get(w);return '<div class="row"><button class="icon audio" aria-label="Послушать" onclick="speak('+i+')">'+sound+'</button><button class="word" onclick="edit('+i+')"><strong>'+esc(w.en)+'</strong><span>'+esc(w.ru)+'</span></button><button class="tag" '+style(w.k)+' onclick="move('+i+')">'+names[w.k]+'</button><button class="icon more" aria-label="Изменить слово" onclick="edit('+i+')">'+more+'</button></div>'}).join('')||'<div class="empty">'+($('q').value?'Ничего не найдено':'Здесь пока нет слов')+'</div>'
 }
 function speak(i){try{let u=new SpeechSynthesisUtterance(data[i].en);u.lang='en-US';u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))alert('Озвучка недоступна на этом устройстве')};speechSynthesis.cancel();speechSynthesis.speak(u)}catch{alert('Озвучка недоступна')}}
 function pop(title,body){modal.innerHTML='<div class="bar"><h2>'+esc(title)+'</h2><button class="icon" aria-label="Закрыть" onclick="modal.close()">✕</button></div>'+body+'<p id="err" role="alert"></p>';if(!modal.open)modal.showModal()}
 function tags(fn){return names.map((n,k)=>'<button class="tag" '+style(k)+' onclick="'+fn+'('+k+')">'+n+'</button>').join('')}
 function move(i){pop(data[i].en,tags('mark'));window.mark=k=>{data[i].k=k;modal.close();save()}}
 function edit(i=-1){
-let w=data[i]||{en:'',ru:'',k:Math.max(filter,0)}
-pop(i<0?'Добавить слово':'Изменить слово','<form id="form"><label>Английское слово или фраза<input id="en" lang="en" autocapitalize="none" required placeholder="to catch up" value="'+esc(w.en)+'"></label><label>Перевод<input required id="ru" placeholder="наверстать" value="'+esc(w.ru)+'"></label><label>Список<select id="status">'+names.map((n,k)=>'<option '+(w.k===k?'selected':'')+'>'+n+'</option>').join('')+'</select></label><button type="button" class="light" id="pickCard"></button><button class="dark">Сохранить</button></form>'+(i<0?'<button class="link" onclick="bulk()">Вставить из заметок</button>':'<button class="link red" id="remove">Удалить слово</button>'))
-const selectedTemplate=setupSelection(w,i>=0);if(i>=0)$('remove').onclick=()=>{if(confirm('Удалить «'+w.en+'»?')){data.splice(i,1);modal.close();save()}}
-$('form').onsubmit=e=>{e.preventDefault();let en=$('en').value.trim(),ru=$('ru').value.trim(),k=$('status').selectedIndex
-if(!en||!ru)return $('err').textContent='Заполни оба поля'
-if(data.some(x=>x!==w&&same(x,{en,ru})))return $('err').textContent='Такая пара уже есть'
-const template=selectedTemplate();if(i<0){data.unshift({en,ru,k,template});filter=-1;$('q').value=''}else data[i]={en,ru,k,id:w.id,shot:w.shot,template}
-modal.close();save();notify('Сохранено')}}
+ const w=data[i]||{en:'',ru:'',k:Math.max(filter,0)}
+ pop(i<0?'Добавить слово':'Изменить слово',`<form id="form">
+ <label>Английское слово или фраза<input id="en" lang="en" autocapitalize="none" required placeholder="once and for all" value="${esc(w.en)}"></label>
+ <label>Перевод<input required id="ru" placeholder="раз и навсегда" value="${esc(w.ru)}"></label>
+ <label>Список<select id="status">${names.map((n,k)=>'<option '+(w.k===k?'selected':'')+'>'+n+'</option>').join('')}</select></label>
+ <input hidden type="file" id="photo" accept="image/*">
+ <button type="button" id="pickPhoto"><img id="preview" alt="" hidden><span id="photoTitle"></span></button>
+ <button type="button" class="link red" id="clearPhoto">Убрать фото</button>
+ <label>Контекст <small>по желанию</small><textarea rows="2" maxlength="400" id="context" placeholder="Кто это сказал и в какой сцене?">${esc(w.context||w.example||'')}</textarea></label>
+ <button class="dark" id="commitWord">Сохранить</button></form>`+(i<0?'<button class="link" onclick="bulk()">Вставить из заметок</button>':'<button class="link red" id="remove">Удалить слово</button>'))
+ modal.scrollTop=0
+ const form=$('form'),input=$('photo'),preview=$('preview'),pick=$('pickPhoto'),clear=$('clearPhoto'),commit=$('commitWord'),title=$('photoTitle')
+ let change,sequence=0
+ function paint(src){
+   const attached=!!src||change===undefined&&pictureId(w)
+   preview.hidden=!src
+   if(src)preview.src=src
+   else preview.removeAttribute('src')
+   title.textContent=attached?'Заменить фото':'+  Фото или скриншот'
+   clear.hidden=!attached
+ }
+ paint()
+ if(pictureId(w))pictureStore('get',pictureId(w)).then(item=>{
+   if(!sequence)paint(jpeg(item.picture))
+ }).catch(()=>{if(!sequence)title.textContent='Фото недоступно · Заменить'})
+ pick.onclick=()=>input.click()
+ clear.onclick=()=>{sequence++;change=null;paint()}
+ input.onchange=async()=>{
+   const f=input.files[0];if(!f)return
+   input.value='';sequence++
+   commit.disabled=pick.disabled=clear.disabled=true
+   title.textContent='Подготовка фото…'
+   try{change=await compress(f);paint(change)}
+   catch{paint(change||preview.getAttribute('src'));showError('Не удалось открыть фото. Попробуй JPEG или PNG.')}
+   finally{commit.disabled=pick.disabled=clear.disabled=false}
+ }
+ if(i>=0)$('remove').onclick=()=>{
+   if(!confirm('Удалить «'+w.en+'»?'))return
+   data.splice(i,1)
+   if(!save()){data.splice(i,0,w);return}
+   modal.close();discardLocal(w.photo)
+ }
+ form.onsubmit=async e=>{
+   e.preventDefault()
+   if(commit.disabled)return
+   const en=$('en').value.trim(),ru=$('ru').value.trim(),k=$('status').selectedIndex,context=$('context').value.trim()
+   if(!en||!ru)return $('err').textContent='Заполни оба поля'
+   if(data.some(x=>x!==w&&same(x,{en,ru})))return $('err').textContent='Такая пара уже есть'
+   const next={en,ru,k,id:w.id||crypto.randomUUID(),context}
+   commit.disabled=true
+   try{
+     if(change)next.photo=await newPicture(change)
+     else if(change===undefined&&pictureId(w)){
+       if(w.photo)next.photo=w.photo
+       else next.template=w.template
+     }
+     if(!form.isConnected||!modal.open)return
+     if(i<0){data.unshift(next);filter=-1;$('q').value=''}else data[i]=next
+     if(!save()){if(i<0)data.shift();else data[i]=w;throw Error()}
+     modal.close();discardLocal(w.photo);notify('Сохранено')
+   }catch{if(form.isConnected)$('err').textContent='Не удалось сохранить. Проверь свободное место.'}
+   finally{commit.disabled=false}
+ }
+}
 function same(a,b){return a.en.toLowerCase()===b.en.toLowerCase()&&a.ru.toLowerCase()===b.ru.toLowerCase()}
 function bulk(){
 pop('Из заметок','<p>По одной паре на строку. Подойдут тире, двоеточие или знак равенства. Слова попадут в «Новые».</p><textarea id="raw" rows="7" placeholder="dream — мечта&#10;give up — сдаваться"></textarea><button class="dark" id="import">Добавить список</button>')
@@ -84,14 +140,12 @@ if(!m||!m[1].trim()||!m[2].trim())return bad.push(i+1)
 let w={en:m[1].trim(),ru:m[2].trim(),k:0}
 if([...data,...a].some(x=>same(x,w)))skip++;else a.push(w)})
 if(bad.length||!a.length)return $('err').textContent=bad.length?'Проверь строки № '+bad.join(', '):skip?'Все пары уже есть':'Вставь список'
-distribute(a);data=a.concat(data);filter=-1;$('q').value='';save();modal.close();notify('Добавлено '+a.length+' · Повторов '+skip)}}
-$('options').onclick=()=>{pop('Мой словарь','<p id="connection" aria-live="polite"></p><button id="update" onclick="checkVersion()">Проверить обновления</button><button class="dark" onclick="bulk()">Вставить из заметок</button><button class="light" id="backup">Скачать копию</button><button class="light" onclick="document.getElementById(\'file\').click()">Загрузить копию</button><input hidden type="file" id="file" accept=".json"><p>Копия словаря хранится на устройстве. Загрузка копии добавит недостающие пары, сохранив текущие отметки у совпадающих слов.</p>'+(data.some(w=>w.demo)?'<button id="clear" class="link red">Убрать примеры</button>':''))
-showConnection();cloudMenu();$('backup').onclick=()=>{let a=document.createElement('a');a.download='Fliply.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-$('file').onchange=async e=>{try{let a=JSON.parse(await e.target.files[0].text());if(!Array.isArray(a)||!a.every(w=>typeof w.en==='string'&&typeof w.ru==='string'&&[0,1,2].includes(w.k)))throw Error();let n=data.length;for(let w of a)if(!data.some(x=>same(x,w)))data.push({en:w.en,ru:w.ru,k:w.k,demo:w.demo===true,shot:w.shot,template:typeof w.template==="string"?w.template:"raph"});modal.close();choose(-1);save();notify('Добавлено '+(data.length-n))}catch{$('err').textContent='Не удалось открыть копию'}}
+data=a.concat(data);filter=-1;$('q').value='';save();modal.close();notify('Добавлено '+a.length+' · Повторов '+skip)}}
+$('options').onclick=()=>{pop('Мой словарь','<p id="connection" aria-live="polite"></p><button id="update" onclick="checkVersion()">Проверить обновления</button><button class="dark" onclick="bulk()">Вставить из заметок</button><button class="light" id="backup">Скачать копию</button><button class="light" onclick="document.getElementById(\'file\').click()">Загрузить копию</button><input hidden type="file" id="file" accept=".json"><p>В копию входят слова, контекст и фотографии. Храни этот файл в надёжном месте. Загрузка копии добавит недостающие пары, сохранив текущие отметки у совпадающих слов.</p>'+(data.some(w=>w.demo)?'<button id="clear" class="link red">Убрать примеры</button>':''))
+showConnection();cloudMenu();$('backup').onclick=backupBook;$('file').onchange=restoreBook
 if($('clear'))$('clear').onclick=()=>{if(confirm('Убрать демонстрационные слова?')){data=data.filter(w=>!w.demo);modal.close();save()}}}
 $('train').onclick=()=>trainWords()
 function trainWords(group){
-assignShots(data)
 let a=group||visible(),i=0,counts=[0,0,0]
 if(!group&&filter<0&&!$('q').value.trim()&&a.some(w=>w.k!==2))a=a.filter(w=>w.k!==2)
 if(!a.length)return notify('В списке пока нет слов')
@@ -99,19 +153,18 @@ for(let j=a.length-1;j>0;j--){let r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=
 function step(){
 if(i===a.length)return pop('Готово!','<p>Карточек пройдено — '+i+'</p>'+names.map((n,k)=>'<p>'+n+' · '+counts[k]+'</p>').join('')+'<button class="dark" onclick="modal.close()">В словарь</button>')
 const w=a[i]
-const examples=new Map([['courage','It takes courage to try again.'],['dream','My dream is to travel the world.'],['apple','I packed an apple for lunch.'],['stand up for','Stand up for your friends.'],['determination','She never lost her determination.']])
-const example=w.example&&typeof w.example==='string'?w.example:examples.get(w.en.trim().toLowerCase())
+const example=w.context||w.example||''
 pop('Тренировка','<button id="card" aria-pressed="false"><span class="turner"><span class="side front">'+
-  '<span class="foil" aria-hidden="true">CR7</span><span class="seven" aria-hidden="true">7</span><span class="band"><i>'+esc(w.en)+'</i></span><span class="hint">Нажми, чтобы перевернуть</span></span>'+
+  '<span class="foil" aria-hidden="true">Fliply</span><span class="band"><i>'+esc(w.en)+'</i></span><span class="hint">Нажми, чтобы перевернуть</span></span>'+
   '<span class="side back" aria-hidden="true"><span class="art"></span><span class="answerText"><i>'+esc(w.en)+'</i><i class="translation">'+esc(w.ru)+'</i>'+(example?'<span class="example">'+esc(example)+'</span>':'')+'</span></span></span></button><div id="actions"></div>')
-const card=$('card');decorate(card,w)
+const card=$('card');if(pictureId(w))card.classList.add('pictured');decorate(card,w)
 function fit(){
  if(!card.isConnected)return
  const size=card.clientWidth
  const box=card.querySelector('.answerText')
  const band=card.querySelector('.band')
  for(const [el,start] of [[band.firstChild,18],[box.firstChild,15],[box.querySelector('.translation'),10]]){
-   const limit=size*(el.classList.contains('translation')?.22:.18)
+   const limit=size*(el===band.firstChild?.64:el.classList.contains('translation')?.25:.26)
    let px=size*start/100
    el.style.fontSize=px+'px'
    while(px>14 && (el.offsetHeight>limit||el.scrollWidth>el.clientWidth+1)){

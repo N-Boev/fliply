@@ -1,0 +1,15 @@
+#form #photo[hidden],#clearPhoto[hidden],#preview[hidden]{display:none}
+#form small{font-weight:400;color:#676764}
+#form textarea{resize:vertical;display:block}
+#pickPhoto{width:100%;border:1.5px dashed #acafa4;border-radius:16px;background:#eeefe9;min-height:54px;font-size:15px;overflow:hidden;padding:7px;gap:14px}
+#preview{width:38%;height:80px;object-fit:contain;background:#19191c;border-radius:10px}
+#clearPhoto{margin:8px auto;font-size:14px;padding:5px}
+#form button:disabled{opacity:.55}
+#modal:has(#form){padding:20px;max-height:92dvh;overscroll-behavior:contain}
+#modal:has(#form) .bar{margin-bottom:10px}
+#modal:has(#form) #err:empty{display:none}
+#form .dark{margin-top:0}
+#form label{margin:12px 0}
+#form input,#form textarea,#form select{padding:12px}
+#form select{min-height:44px}
+.row{content-visibility:auto;contain-intrinsic-block-size:auto 68px}
