@@ -59,7 +59,7 @@ function render(){
 $('decks').innerHTML=names.map((n,i)=>'<button class="deck '+(filter===i?'active':'')+'" '+style(i)+' onclick="choose('+i+')">'+n+'<b>'+data.filter(w=>w.k===i).length+'</b>'+deckArt(i)+icon('M6 18 18 6M6 6h12v12').replace('<svg','<svg class="arrow"')+'</button>').join('')
 let a=visible(),positions=new Map(data.map((w,i)=>[w,i]))
 $('all').innerHTML=(names[filter]||'Все слова')+' <span class="num">'+a.length+'</span>'+(filter>=0?' ×':'')
-$('list').innerHTML=a.map(w=>{let i=positions.get(w);return '<div class="row"><button class="icon audio" aria-label="Послушать" onclick="speak('+i+')">'+sound+'</button><button class="word" onclick="edit('+i+')"><strong>'+esc(w.en)+'</strong><span>'+esc(w.ru)+'</span></button><button class="tag" '+style(w.k)+' onclick="move('+i+')">'+names[w.k]+'</button><button class="icon more" aria-label="Изменить слово" onclick="edit('+i+')">'+more+'</button></div>'}).join('')||'<div class="empty">'+($('q').value?'Ничего не найдено':'Здесь пока нет слов')+'</div>'
+$('list').innerHTML=a.map(w=>{let i=positions.get(w);return '<div class="row"><button class="icon audio" aria-label="Послушать" onclick="speak('+i+')">'+sound+'</button><button class="word" aria-haspopup="dialog" title="Открыть карточку" onclick="showCard(data['+i+'])"><strong>'+esc(w.en)+'</strong><span>'+esc(w.ru)+'</span></button><button class="tag" '+style(w.k)+' onclick="move('+i+')">'+names[w.k]+'</button><button class="icon more" aria-label="Изменить слово" onclick="edit('+i+')">'+more+'</button></div>'}).join('')||'<div class="empty">'+($('q').value?'Ничего не найдено':'Здесь пока нет слов')+'</div>'
 }
 function speak(i){try{let u=new SpeechSynthesisUtterance(data[i].en);u.lang='en-US';u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))alert('Озвучка недоступна на этом устройстве')};speechSynthesis.cancel();speechSynthesis.speak(u)}catch{alert('Озвучка недоступна')}}
 function pop(title,body){modal.innerHTML='<div class="bar"><h2>'+esc(title)+'</h2><button class="icon" aria-label="Закрыть" onclick="modal.close()">✕</button></div>'+body+'<p id="err" role="alert"></p>';if(!modal.open)modal.showModal()}
@@ -153,8 +153,14 @@ for(let j=a.length-1;j>0;j--){let r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=
 function step(){
 if(i===a.length)return pop('Готово!','<p>Карточек пройдено — '+i+'</p>'+names.map((n,k)=>'<p>'+n+' · '+counts[k]+'</p>').join('')+'<button class="dark" onclick="modal.close()">В словарь</button>')
 const w=a[i]
+showCard(w,k=>{w.k=k;counts[k]++;save();i++;step()})
+}
+step()
+}
+function showCard(w,onRate){
+const preview=!onRate
 const example=w.context||w.example||''
-pop('Тренировка','<button id="card" aria-pressed="false"><span class="turner"><span class="side front">'+
+pop(preview?'Карточка':'Тренировка','<button id="card" aria-pressed="false"><span class="turner"><span class="side front">'+
   '<span class="foil" aria-hidden="true">Fliply</span><span class="band"><i>'+esc(w.en)+'</i></span><span class="hint">Нажми, чтобы перевернуть</span></span>'+
   '<span class="side back" aria-hidden="true"><span class="art"></span><span class="answerText"><i>'+esc(w.en)+'</i><i class="translation">'+esc(w.ru)+'</i>'+(example?'<span class="example">'+esc(example)+'</span>':'')+'</span></span></span></button><div id="actions"></div>')
 const card=$('card');if(pictureId(w))card.classList.add('pictured');decorate(card,w)
@@ -174,15 +180,25 @@ function fit(){
  }
 }
 fit();document.fonts.ready.then(fit)
-card.onclick=()=>{
- const open=card.classList.toggle('reveal')
+const actions=$('actions')
+if(preview){
+ actions.innerHTML='<button class="light" id="listenWord">Послушать</button><button class="dark" id="editWord">Изменить</button>'
+ $('listenWord').onclick=()=>speak(data.indexOf(w))
+ $('editWord').onclick=()=>edit(data.indexOf(w))
+}
+function turn(open){
+ card.classList.toggle('reveal',open)
  card.setAttribute('aria-pressed',String(open))
  card.querySelector('.front').setAttribute('aria-hidden',String(open))
  card.querySelector('.back').setAttribute('aria-hidden',String(!open))
- $('actions').innerHTML=open?tags('rate'):''
+ if(!preview){
+   actions.innerHTML=open?names.map((n,k)=>'<button class="tag" '+style(k)+'>'+n+'</button>').join(''):''
+   Array.from(actions.children).forEach((button,k)=>button.onclick=()=>onRate(k))
+ }
 }
-window.rate=k=>{w.k=k;counts[k]++;save();i++;step()}}
-step()}
+card.onclick=()=>turn(!card.classList.contains('reveal'))
+if(preview)turn(true)
+}
 $('q').oninput=render;$('all').onclick=()=>choose(-1);$('add').onclick=()=>edit();render()
 
 let registration,readyOffline=false,version='',applying=false

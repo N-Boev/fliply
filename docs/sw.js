@@ -1,5 +1,5 @@
 // Change the release for each new build. Never touch the dictionary in localStorage.
-const release='1.6.1', cacheName='fliply-shell-'+self.registration.scope+'-'+release
+const release='1.6.2', cacheName='fliply-shell-'+self.registration.scope+'-'+release
 const base=new URL(self.registration.scope).pathname
 const files=['/','/app.js','/training.css','/photos.js','/photos.css','/Oswald_700Bold.ttf','/config.js','/merge.js','/cloud.js','/manifest.webmanifest','/icon-180.png','/icon-192.png','/icon-512.png'].map(file=>base+file.slice(1))
 self.addEventListener('install',event=>event.waitUntil((async()=>{
