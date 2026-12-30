@@ -69,6 +69,10 @@ dialog::backdrop{background:#050508b8}
 .link,#update{color:var(--gold)}
 .red,#err,#warn{color:#ff9386}
 #connection.ready{color:#76e4b7}
+#archiveWords{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55;max-height:23dvh;overflow:auto;margin-top:8px;color:var(--muted)}
+#versions summary{color:var(--gold);cursor:pointer}
+#versions button:disabled{opacity:.5}
+#versions select{padding-inline:8px}
 </style><link rel="stylesheet" href="./photos.css"><link rel="stylesheet" href="./training.css">
 <header><div class="brand flex"><svg width="41" height="44" viewBox="0 0 48 52" aria-hidden="true">
 <defs>
@@ -90,4 +94,4 @@ dialog::backdrop{background:#050508b8}
 </g></svg>Fliply</div><div class="flex"><button id="options" class="icon" aria-label="Меню словаря"></button><button id="add" class="dark"><span style="font-size:22px;line-height:18px">＋</span>Добавить<span class="extra">слово</span></button></div></header>
 <main><button hidden id="upgrade">Доступно обновление</button><div class="bar"><h1>Мой словарь</h1><button class="dark train" id="train">Тренировка</button></div><p id="warn"></p><div class="grid" id="decks"></div><div class="tools"><button id="all"></button><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" placeholder="Поиск слов" aria-label="Поиск слов"></div></div><section id="list"></section></main>
 <dialog id="modal"></dialog><div hidden id="toast"></div>
-<script src="supabase.js"></script><script src="config.js"></script><script src="merge.js"></script><script src="app.js"></script><script src="photos.js"></script><script src="cloud.js"></script></html>
+<script src="supabase.js"></script><script src="config.js"></script><script src="merge.js"></script><script src="app.js"></script><script src="photos.js"></script><script src="history.js"></script><script src="cloud.js"></script></html>

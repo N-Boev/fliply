@@ -90,6 +90,8 @@ function cloudMenu(){
     $('connectCloud').textContent='Синхронизировать сейчас'
     $('connectCloud').onclick=()=>scheduleCloud(0)
     $('connectCloud').insertAdjacentHTML('afterend','<button class="link" id="disconnect">Отключить синхронизацию</button>')
+    $('connectCloud').insertAdjacentHTML('afterend','<button class="light" id="historyButton">История словаря</button>')
+    $('historyButton').onclick=openHistory
     $('disconnect').onclick=async()=>{
       if(!confirm('Слова останутся на устройстве. Остановить синхронизацию?'))return
       const result=await client.auth.signOut({scope:'local'})
