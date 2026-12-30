@@ -15,7 +15,7 @@ function save(){try{for(const w of data)if(!w.id)w.id=crypto.randomUUID();localS
 function visible(){return data.filter(w=>(filter<0||filter===w.k)&&(w.en+' '+w.ru).toLowerCase().includes($('q').value.trim().toLowerCase()))}
 function choose(i){filter=filter===i?-1:i;$('q').value='';render()}
 function render(){
-$('decks').innerHTML=names.map((n,i)=>'<button class="deck '+(filter===i?'active':'')+'" '+style(i)+' onclick="choose('+i+')">'+n+'<b>'+data.filter(w=>w.k===i).length+'</b>'+deckArt(i)+icon('M6 18 18 6M6 6h12v12').replace('<svg','<svg class="arrow"')+'</button>').join('')
+$('decks').innerHTML=names.map((n,i)=>'<button class="deck '+(filter===i?'active':'')+'" '+style(i)+' onclick="choose('+i+')"><span class="deck-label">'+n+'<b>'+data.filter(w=>w.k===i).length+'</b></span>'+deckArt(i)+icon('M6 18 18 6M6 6h12v12').replace('<svg','<svg class="arrow"')+'</button>').join('')
 let a=visible(),positions=new Map(data.map((w,i)=>[w,i]))
 $('all').innerHTML=(names[filter]||'Все слова')+' <span class="num">'+a.length+'</span>'+(filter>=0?' ×':'')
 $('list').innerHTML=a.map(w=>{let i=positions.get(w);return '<div class="row"><button class="icon audio" aria-label="Послушать" onclick="speak('+i+')">'+sound+'</button><button class="word" aria-haspopup="dialog" title="Открыть карточку" onclick="showCard(data['+i+'])"><strong>'+esc(w.en)+'</strong><span>'+esc(w.ru)+'</span></button><button class="tag" '+style(w.k)+' onclick="move('+i+')">'+names[w.k]+'</button><button class="icon more" aria-label="Изменить слово" onclick="edit('+i+')">'+more+'</button></div>'}).join('')||'<div class="empty">'+($('q').value?'Ничего не найдено':'Здесь пока нет слов')+'</div>'
