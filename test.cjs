@@ -52,3 +52,22 @@ test('A rating does not overwrite a new association on another device',()=>{
 test('Concurrent context and picture edits survive independently',()=>{
  assert.deepEqual(merge([a],[{...a,context:'morning'}],[{...a,photo:'p'}]),[{...a,context:'morning',photo:'p'}])
 })
+const recover=require('./docs/history.js')
+test('History adds missing pairs without reverting progress',()=>{
+  const current=[a2],old=[a,b],plan=recover(current,old)
+  assert.deepEqual(plan.next,[a2,b]);assert.deepEqual(plan.changed,[b]);assert.deepEqual(current,[a2])
+})
+test('History rolls back context, status and image without deleting newer words',()=>{
+  const w={...a,photo:'old',context:'example'}
+  assert.deepEqual(recover([a2,b],[w],true).next,[w,b])
+})
+test('A restored translation never replaces a different one with the same id',()=>{
+  const result=recover([a],[{...a,ru:'небосвод'}]).next
+  assert.equal(result.length,2);assert.notEqual(result[0].id,result[1].id)
+  assert.equal(merge([a],result,[a]).length,2)
+})
+test('Demo does not block retrieval and personal id survives a rollback',()=>{
+  assert.deepEqual(recover([{...a,demo:true}],[a]).next.map(x=>x.demo),[undefined])
+  assert.deepEqual(recover([a2],[{...a,id:'new'}],true).next,[a])
+})
+test('Invalid snapshot is rejected',()=>assert.throws(()=>recover([a],[{...a,k:3}])))

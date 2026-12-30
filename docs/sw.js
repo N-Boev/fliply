@@ -1,7 +1,7 @@
 // Change the release for each new build. Never touch the dictionary in localStorage.
-const release='1.8.3', cacheName='fliply-shell-'+self.registration.scope+'-'+release
+const release='1.9.0', cacheName='fliply-shell-'+self.registration.scope+'-'+release
 const base=new URL(self.registration.scope).pathname
-const files=['/','/app.js','/training.css','/mikey.webp','/donnie.webp','/splinter.webp','/photos.js','/photos.css','/Oswald_700Bold.ttf','/config.js','/merge.js','/cloud.js','/manifest.webmanifest','/nunchucks-180.png','/nunchucks-192.png','/nunchucks-512.png'].map(file=>base+file.slice(1))
+const files=['/','/app.js','/training.css','/mikey.webp','/donnie.webp','/splinter.webp','/photos.js','/photos.css','/Oswald_700Bold.ttf','/config.js','/merge.js','/history.js','/cloud.js','/manifest.webmanifest','/nunchucks-180.png','/nunchucks-192.png','/nunchucks-512.png'].map(file=>base+file.slice(1))
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const results=await Promise.all(files.map(async path=>{
     const response=await fetch(path,{cache:'no-store',credentials:'same-origin'})

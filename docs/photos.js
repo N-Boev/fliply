@@ -90,8 +90,7 @@ async function syncPictures(uid,words,remote,phase){
  const local=new Set(await pictureStore('getAllKeys')||[])
  const keep=new Set(refs.map(pictureId))
  for(const id of known)if(!keep.has(id)){
-   const result=await bucket.remove([path(id)])
-   if(result.error)throw result.error
+   // The private cloud object may still be needed by a historical version.
    await discardLocal(id)
  }
  for(const w of refs){
@@ -113,8 +112,9 @@ async function syncPictures(uid,words,remote,phase){
  return refs.every(w=>local.has(pictureId(w)))
 }
 
-async function backupBook(){
- const button=$('backup'),rows=data.slice(),parts=['[']
+function backupBook(){return downloadBook($('backup'),data.slice(),'Fliply.json')}
+async function downloadBook(button,rows,filename){
+ const parts=['[']
  button.disabled=true
  try{
    for(const [i,w] of rows.entries()){
@@ -124,7 +124,7 @@ async function backupBook(){
      parts.push(new Blob([JSON.stringify({...w,image})]))
    }
    const a=document.createElement('a')
-   a.download='Fliply.json'
+   a.download=filename
    a.href=URL.createObjectURL(new Blob([...parts,']'],{type:'application/json'}))
    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }catch{showError('Не удалось собрать фото. Проверь синхронизацию.')}
