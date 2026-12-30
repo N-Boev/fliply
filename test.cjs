@@ -11,7 +11,7 @@ test('Remote card selection survives unchanged local book',()=>assert.equal(merg
 test('Independent status and template changes merge',()=>assert.deepEqual(merge([a],[a2],[{...a,template:'custom'}]),[{...a2,template:'custom'}]))
 test('Training after sync persists through two more syncs and a restart',async()=>{
   const vm=require('node:vm')
-  const src=require('node:fs').readFileSync(__dirname+'/docs/cloud.js','utf8')
+  const src=['usage','cloud'].map(name=>require('node:fs').readFileSync(__dirname+'/docs/'+name+'.js','utf8')).join('\n')
   let remote={revision:1,words:[0,1,2,2].map((k,i)=>({id:String(i),en:'word'+i,ru:'слово'+i,k,template:'raph'}))}
   const db=new Map([['book-cloud','{"uid":"me"}'],['book',JSON.stringify(remote.words)]])
   const localStorage={getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)}
@@ -71,3 +71,15 @@ test('Demo does not block retrieval and personal id survives a rollback',()=>{
   assert.deepEqual(recover([a2],[{...a,id:'new'}],true).next,[a])
 })
 test('Invalid snapshot is rejected',()=>assert.throws(()=>recover([a],[{...a,k:3}])))
+const stats=require('./docs/usage.js')
+test('Photo meter uses decimal MB and includes archived uploads',()=>{
+ const s=stats({bytes:924358,files:7})
+ assert.equal(s.used,'0,92 МБ');assert.equal(s.percent,'0,09%');assert.equal(s.free,'999,08 МБ')
+})
+test('Photo warning starts at 80% with the bar capped at 100%',()=>{
+ const meter=bytes=>stats({bytes,files:0})
+ assert.equal(meter(0).width,0);assert.equal(meter(799999999).warn,false)
+ assert.equal(meter(800000000).warn,true)
+ assert.equal(meter(1100000000).width,100);assert.equal(meter(1100000000).free,'0 МБ')
+ assert.throws(()=>meter(null))
+})

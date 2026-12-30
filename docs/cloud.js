@@ -19,9 +19,9 @@ async function syncBook(){
   try{
     const {data:{session},error}=await client.auth.getSession()
     if(error)throw error
-    if(!session){statusCloud('Войди для синхронизации');return}
+    if(!session){clearUsage();statusCloud('Войди для синхронизации');return}
     const uid=session.user.id
-    if(uid!==account){statusCloud('Подтверди подключение словаря');return}
+    if(uid!==account){clearUsage();statusCloud('Подтверди подключение словаря');return}
     const current=JSON.stringify(data)
     if(localStorage.getItem(key)!==current){statusCloud('Проверь сохранение или перезапусти приложение');return}
     const left=snapshot()
@@ -34,7 +34,8 @@ async function syncBook(){
     const merged=mergeBook(baseline,left,rows)
 
     const canonical=words=>JSON.stringify(words.map(w=>[w.id,w.en,w.ru,w.k,w.context||"",w.photo,w.template||"raph"]).sort((a,b)=>a[0].localeCompare(b[0])))
-    if(canonical(merged)!==canonical(rows)){
+    const changed=canonical(merged)!==canonical(rows)
+    if(changed){
       try{await syncPictures(uid,merged,rows,'upload')}
       catch{return statusCloud('Сохранено на устройстве. Фото не отправлено. Проверь сеть и место в облаке.')}
       if(current!==JSON.stringify(data)||localStorage.getItem(key)!==current)return scheduleCloud()
@@ -50,6 +51,8 @@ async function syncBook(){
     baseline=merged.map(word=>({...word}))
     localStorage.setItem(cloudKey,JSON.stringify({uid,baseline}))
     render()
+    const previousPhotos=changed?new Set(rows.map(w=>w.photo)):null
+    refreshUsage(uid,changed&&merged.some(w=>w.photo&&!previousPhotos.has(w.photo)))
     const picturesOK=await syncPictures(uid,merged,rows,'download').catch(()=>false)
     if(!picturesOK)return statusCloud('Слова сохранены. Синхронизация фото не завершена.')
     statusCloud('Синхронизировано · '+new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}))
@@ -87,6 +90,8 @@ function cloudMenu(){
   $('connectCloud').onclick=connectCloud
   client.auth.getSession().then(({data:{session}})=>{
     if(!session||session.user.id!==account||!$('connectCloud'))return
+    $('cloudState').insertAdjacentHTML('afterend','<section id="photoUsage" aria-live="polite">Проверяю место в облаке…</section>')
+    refreshUsage(account,true)
     $('connectCloud').textContent='Синхронизировать сейчас'
     $('connectCloud').onclick=()=>scheduleCloud(0)
     $('connectCloud').insertAdjacentHTML('afterend','<button class="link" id="disconnect">Отключить синхронизацию</button>')
@@ -96,6 +101,7 @@ function cloudMenu(){
       if(!confirm('Слова останутся на устройстве. Остановить синхронизацию?'))return
       const result=await client.auth.signOut({scope:'local'})
       if(result.error)return statusCloud('Не удалось выйти. Проверь сеть.')
+      clearUsage()
       statusCloud('Синхронизация отключена')
       modal.close()
     }
