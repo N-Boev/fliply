@@ -3,49 +3,8 @@ const icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const more=icon('M4 12h.8m6.8 0h.8m6.8 0h.8').replace('1.8','3.2'),sound=icon('M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6 M19 6q6 6 0 12')
 $('options').innerHTML=more
 $('train').insertAdjacentHTML('afterbegin',icon('M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z').replace('fill="none"','fill="currentColor"'))
-// The three illustrations are part of the offline UI.
-const kit=[
- `<defs>
- <linearGradient id="shirt" x2=".8" y2="1"><stop stop-color="#489fff"/><stop offset="1" stop-color="#1045cd"/></linearGradient>
- </defs>
- <g transform="rotate(-13 70 70)">
- <path fill="#1652b8" opacity=".17" d="M15 61 34 31 56 24H84L110 33 130 65 104 78 102 129H40V76Z"/>
- <path fill="url(#shirt)" d="M9 55 27 26Q30 22 36 21L53 15Q70 24 87 15L107 22Q111 23 114 28L131 55Q133 58 130 60L109 72 102 61V119Q102 123 98 123H42Q38 123 38 119V61L31 72 10 60Q7 59 9 55Z"/>
- <path fill="#113dc2" d="M38 61V40L48 122H39ZM102 61V40L92 122H101ZM53 15Q70 23 87 15Q82 42 70 42T53 15"/>
- <path stroke="#eaf7ff" stroke-width="5" fill="none" d="M53 15Q70 48 87 15M12 50L34 63M128 50L106 63"/>
- <path fill="#fff" d="M51 50H89V60L69 106H55L75 61H51Z"/>
- <path stroke="#fff" opacity=".42" stroke-width="2" d="M41 118H99M30 27 49 20M91 20 110 27"/>
- </g>`,
- `<defs>
- <linearGradient id="yellow" x2=".8" y2="1"><stop stop-color="#ffec49"/><stop offset="1" stop-color="#ffac02"/></linearGradient>
- <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#53627a"/><stop offset=".5" stop-color="#293547"/><stop offset="1" stop-color="#121622"/></linearGradient>
- </defs>
- <g transform="rotate(13 78 64)">
- <rect x="45" y="13" width="72" height="103" rx="8" fill="#ec9110"/>
- <rect x="42" y="9" width="72" height="103" rx="8" fill="url(#yellow)"/>
- <path fill="#fff" opacity=".26" d="M42 63 94 9H106Q114 9 114 17L42 91Z"/>
- </g>
- <g transform="rotate(-27 67 88)">
- <circle cx="18" cy="94" r="9" fill="none" stroke="#38485c" stroke-width="5"/>
- <path fill="#0f1827" d="M50 63H124V87L76 93A29 29 0 1 1 50 63"/>
- <path fill="url(#steel)" d="M50 57H124V79L76 87A29 29 0 1 1 50 57"/>
- <path fill="#151c2a" d="M72 57H90V69H72Z"/>
- <path stroke="#91a2bc" stroke-width="3" d="M94 61H121M34 66Q47 56 61 65" fill="none"/>
- <circle cx="50" cy="86" r="19" fill="#141e2e" stroke="#526074" stroke-width="3"/>
- <circle cx="50" cy="86" r="9" fill="#ffc731"/>
- </g>`,
- `<defs>
- <radialGradient id="leather" cx=".32" cy=".24" r=".8"><stop offset=".38" stop-color="white"/><stop offset=".78" stop-color="#e6edf6"/><stop offset="1" stop-color="#a7bed3"/></radialGradient>
- </defs>
- <ellipse cx="70" cy="124" rx="54" ry="9" fill="#005735" opacity=".32"/>
- <g transform="rotate(14 70 69)">
- <circle cx="70" cy="69" r="56" fill="url(#leather)"/>
- <path stroke="#354254" stroke-width="2" fill="none" d="M70 53V28M87 64 111 56M81 85 96 107M59 85 44 107M53 64 29 56M53 23 34 38M87 23 106 38M20 68 27 94M120 68 113 94M55 115H85"/>
- <path fill="#151f31" d="M70 48 91 63 83 88H57L49 63ZM49 21Q70 11 91 21L83 30H57ZM19 45 34 35 38 57 23 73 14 64ZM121 45 106 35 102 57 117 73 126 64ZM21 94 44 99 58 115 50 121Q30 113 21 94M119 94 96 99 82 115 90 121Q110 113 119 94"/>
- <path fill="#fff" opacity=".17" d="M22 56Q30 21 72 15Q106 15 119 46Q75 29 22 56"/>
- </g>`
-]
-const deckArt=i=>'<svg class="kit" aria-hidden="true" viewBox="0 0 140 140">'+kit[i]+'</svg>'
+const portraits=['mikey','donnie','splinter']
+const deckArt=i=>'<img alt="" class="portrait" src="./'+portraits[i]+'.webp">'
 let data=['serendipity|счастливая случайность|0','overwhelmed|ошеломлённый|1','cozy|уютный|2','figure out|разобраться|1','wander|бродить|0','genuine|искренний|1','curious|любопытный|2','eventually|в конце концов|1','breeze|лёгкий ветерок|0','effort|усилие|2','stubborn|упрямый|2','notice|замечать|2'].map(s=>{let [en,ru,k]=s.split('|');return {en,ru,k:+k,demo:true}})
 const key='fliply-v1'+location.pathname.replace(/index.html$/,''),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),style=i=>'style="--bg:'+colors[i]+';--dot:'+dots[i]+'"'
 let filter=-1,timer
