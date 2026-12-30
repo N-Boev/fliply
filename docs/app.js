@@ -157,29 +157,44 @@ showCard(w,k=>{w.k=k;counts[k]++;save();i++;step()})
 }
 step()
 }
+// Keep every token intact, including hyphenated words.
+const cardText=value=>esc(value).replace(/\S+/gu,token=>'<span class="whole">'+token+'</span>')
+let cardObserver
 function showCard(w,onRate){
 const preview=!onRate
 const example=w.context||w.example||''
 pop(preview?'Карточка':'Тренировка','<button id="card" aria-pressed="false"><span class="turner"><span class="side front">'+
-  '<span class="foil" aria-hidden="true">Fliply</span><span class="band"><i>'+esc(w.en)+'</i></span><span class="hint">Нажми, чтобы перевернуть</span></span>'+
-  '<span class="side back" aria-hidden="true"><span class="art"></span><span class="answerText"><i>'+esc(w.en)+'</i><i class="translation">'+esc(w.ru)+'</i>'+(example?'<span class="example">'+esc(example)+'</span>':'')+'</span></span></span></button><div id="actions"></div>')
+  '<span class="foil" aria-hidden="true">Fliply</span><span class="band"><i>'+cardText(w.en)+'</i></span><span class="hint">Нажми, чтобы перевернуть</span></span>'+
+  '<span class="side back" aria-hidden="true"><span class="art"></span><span class="answerText"><i>'+cardText(w.en)+'</i><i class="translation">'+cardText(w.ru)+'</i>'+(example?'<span class="example">'+cardText(example)+'</span>':'')+'</span></span></span></button><div id="actions"></div>')
 const card=$('card');if(pictureId(w))card.classList.add('pictured');decorate(card,w)
 function fit(){
- if(!card.isConnected)return
+ if(!card.isConnected||!card.clientWidth)return
  const size=card.clientWidth
- const box=card.querySelector('.answerText')
- const band=card.querySelector('.band')
- for(const [el,start] of [[band.firstChild,18],[box.firstChild,15],[box.querySelector('.translation'),10]]){
-   const limit=size*(el===band.firstChild?.64:el.classList.contains('translation')?.25:.26)
-   let px=size*start/100
-   el.style.fontSize=px+'px'
-   while(px>14 && (el.offsetHeight>limit||el.scrollWidth>el.clientWidth+1)){
-     px-=.75
+ const fields=[['.band i',18,.64],['.answerText i',15,.26],['.translation',10,.25],['.example',4.7,Infinity]]
+ for(const [selector,start,ratio] of fields){
+   const el=card.querySelector(selector)
+   if(!el)continue
+   const fits=px=>{
      el.style.fontSize=px+'px'
+     return el.scrollWidth<=el.clientWidth&&
+       (px<=14||el.offsetHeight<=size*ratio)
    }
+   let high=size*start/100,low=Math.min(8,high)
+   if(fits(high))continue
+   while(high-low>.2){
+     const mid=(high+low)/2
+     if(fits(mid))low=mid
+     else high=mid
+   }
+   el.style.fontSize=low+'px'
  }
 }
 fit();document.fonts.ready.then(fit)
+cardObserver?.disconnect()
+if(window.ResizeObserver){
+ cardObserver=new ResizeObserver(fit)
+ cardObserver.observe(card)
+}
 const actions=$('actions')
 if(preview){
  actions.innerHTML='<button class="light" id="listenWord">Послушать</button><button class="dark" id="editWord">Изменить</button>'

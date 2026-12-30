@@ -20,7 +20,7 @@ dialog:has(#card) #err:empty{display:none}
 #card .foil{top:5%;font:italic 800 6cqw Arial;text-transform:none;letter-spacing:-.3cqw}
 
 #card .band{position:absolute;top:52%;transform:translateY(-50%);width:100%;padding:4cqw 6cqw;display:grid;place-items:center;background:linear-gradient(transparent,#09090c99,transparent)}
-#card i{display:block;font-style:normal;overflow-wrap:anywhere;line-height:1.18;max-width:100%;min-width:0}
+#card i{display:block;font-style:normal;overflow-wrap:normal;word-break:normal;-webkit-hyphens:none;hyphens:none;line-height:1.18;max-width:100%;min-width:0}
 .band i{text-shadow:0 1cqw 4cqw #000,0 .4cqw #0008}
 #card .hint{position:absolute;width:100%;bottom:8%;color:#e6d3ac;font:4cqw Arial;text-transform:none;left:0}
 #card .hint:before{content:"";display:block;width:24%;height:1px;background:linear-gradient(90deg,transparent,#f4c274,transparent);margin:0 auto 4cqw}
@@ -42,5 +42,6 @@ dialog:has(#card) #err:empty{display:none}
 #card .answerText{overflow:auto;overscroll-behavior:contain;max-height:93%;margin:3cqw;padding:4cqw;display:block;background:linear-gradient(145deg,#16191bbd,#08090dd6);border:1px solid #fff3;border-radius:4cqw;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #card.pictured .answerText{flex:none;max-height:52%;margin-top:1cqw}
 #card .translation{margin-top:2cqw}
-#card .example{margin-top:3cqw;padding-top:3cqw;border-top:1px solid #fff3;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35;color:#f2eee3}
-#card .band{max-height:68%;overflow:auto}
+#card .example{margin-top:3cqw;padding-top:3cqw;border-top:1px solid #fff3;white-space:pre-wrap;overflow-wrap:normal;word-break:normal;-webkit-hyphens:none;hyphens:none;line-height:1.35;color:#f2eee3}
+#card .band{grid-template-columns:minmax(0,1fr);max-height:68%;overflow:auto}
+#card .whole{white-space:nowrap;display:inline-block}
