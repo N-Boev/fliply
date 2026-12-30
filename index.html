@@ -73,6 +73,14 @@ dialog::backdrop{background:#050508b8}
 #versions summary{color:var(--gold);cursor:pointer}
 #versions button:disabled{opacity:.5}
 #versions select{padding-inline:8px}
+#photoUsage{--meter:#7ee1ba;border-radius:17px;border:1px solid #ffffff19;background:#111116a6;color:var(--muted);padding:13px 15px;font-size:14px;line-height:1.45}
+#photoUsage.nearLimit{--meter:var(--gold)}
+.usageTitle{display:flex;justify-content:space-between;color:var(--ink);font-size:16px;gap:6px;flex-wrap:wrap}
+.usageTitle b,#photoUsage>strong{color:var(--meter)}
+.usageTrack{background:#ffffff19;height:7px;border-radius:9px;overflow:hidden;margin:10px 0}
+.usageTrack div{height:100%;background:var(--meter);border-radius:inherit}
+#photoUsage summary{cursor:pointer;color:var(--gold);margin-top:5px;font-size:13px}
+#usageAlert{color:var(--gold);line-height:1.4;margin-bottom:16px}
 </style><link rel="stylesheet" href="./photos.css"><link rel="stylesheet" href="./training.css">
 <header><div class="brand flex"><svg width="41" height="44" viewBox="0 0 48 52" aria-hidden="true">
 <defs>
@@ -92,6 +100,6 @@ dialog::backdrop{background:#050508b8}
 <use href="#baton" transform="translate(21 18) rotate(10)"/>
 <use href="#baton" transform="translate(33 14) rotate(-13)"/>
 </g></svg>Fliply</div><div class="flex"><button id="options" class="icon" aria-label="Меню словаря"></button><button id="add" class="dark"><span style="font-size:22px;line-height:18px">＋</span>Добавить<span class="extra">слово</span></button></div></header>
-<main><button hidden id="upgrade">Доступно обновление</button><div class="bar"><h1>Мой словарь</h1><button class="dark train" id="train">Тренировка</button></div><p id="warn"></p><div class="grid" id="decks"></div><div class="tools"><button id="all"></button><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" placeholder="Поиск слов" aria-label="Поиск слов"></div></div><section id="list"></section></main>
+<main><button hidden id="upgrade">Доступно обновление</button><div class="bar"><h1>Мой словарь</h1><button class="dark train" id="train">Тренировка</button></div><p id="usageAlert" hidden role="status"></p><p id="warn"></p><div class="grid" id="decks"></div><div class="tools"><button id="all"></button><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" placeholder="Поиск слов" aria-label="Поиск слов"></div></div><section id="list"></section></main>
 <dialog id="modal"></dialog><div hidden id="toast"></div>
-<script src="supabase.js"></script><script src="config.js"></script><script src="merge.js"></script><script src="app.js"></script><script src="photos.js"></script><script src="history.js"></script><script src="cloud.js"></script></html>
+<script src="supabase.js"></script><script src="config.js"></script><script src="merge.js"></script><script src="app.js"></script><script src="photos.js"></script><script src="history.js"></script><script src="usage.js"></script><script src="cloud.js"></script></html>
