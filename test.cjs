@@ -5,7 +5,13 @@ test('First offline import merges without duplicates',()=>assert.equal(merge([],
 test('Different offline changes',()=>assert.deepEqual(merge([a],[a2],[a,b]),[a2,b]))
 test('Remote deletion',()=>assert.deepEqual(merge([a],[a],[]),[]))
 test('Local deletion',()=>assert.deepEqual(merge([a],[],[a]),[]))
-test('Edit survives concurrent deletion',()=>assert.deepEqual(merge([a],[],[a2]),[a2]))
+test('Deletion wins over concurrent edits on either device',()=>{
+  assert.deepEqual(merge([a],[],[a2]),[])
+  assert.deepEqual(merge([a],[a2],[]),[])
+})
+test('Delete during first upload does not resurrect the card',()=>{
+  assert.deepEqual(merge([],[],[a,b],new Set(['a'])),[b])
+})
 test('Two different translations preserved',()=>assert.equal(merge([a],[{...a,ru:'небосвод'}],[{...a,ru:'небеса'}]).length,2))
 test('Remote card selection survives unchanged local book',()=>assert.equal(merge([a],[a],[{...a,template:'custom'}])[0].template,'custom'))
 test('Independent status and template changes merge',()=>assert.deepEqual(merge([a],[a2],[{...a,template:'custom'}]),[{...a2,template:'custom'}]))
@@ -13,7 +19,7 @@ test('Training after sync persists through two more syncs and a restart',async()
   const vm=require('node:vm')
   const src=['usage','cloud'].map(name=>require('node:fs').readFileSync(__dirname+'/docs/'+name+'.js','utf8')).join('\n')
   let remote={revision:1,words:[0,1,2,2].map((k,i)=>({id:String(i),en:'word'+i,ru:'слово'+i,k,template:'raph'}))}
-  const db=new Map([['book-cloud','{"uid":"me"}'],['book',JSON.stringify(remote.words)]])
+  const db=new Map([['book-cloud','{"uid":"me"}'],['book',JSON.stringify([...remote.words,{en:'demo',ru:'пример',k:1,demo:true}])]])
   const localStorage={getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)}
   const client={auth:{getSession:async()=>({data:{session:{user:{id:'me'}}}})},from:()=>({
     select(){return this},eq(){return this},maybeSingle:async()=>({data:structuredClone(remote)}),
@@ -31,6 +37,7 @@ test('Training after sync persists through two more syncs and a restart',async()
   }
   let app=start()
   await app.syncBook()
+  assert.equal(app.data.length,4)
   for(const w of app.data)w.k=2
   db.set('book',JSON.stringify(app.data))
   await app.syncBook()

@@ -10,7 +10,14 @@ const key='fliply-v1'+location.pathname.replace(/index.html$/,''),esc=s=>s.repla
 let filter=-1,timer
 function notify(s){$('toast').hidden=false;$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2400)}
 function warn(){$('warn').textContent='Браузер не сохраняет изменения. Скачай копию через меню.'}
-try{data=JSON.parse(localStorage.getItem(key))||data}catch{warn()}
+try{
+  const cached=localStorage.getItem(key)
+  data=JSON.parse(cached)||data
+  if(JSON.parse(localStorage.getItem(key+'-cloud'))?.uid&&data.some(w=>w.demo===true)){
+    data=data.filter(w=>w.demo!==true)
+    if(cached)localStorage.setItem(key,JSON.stringify(data))
+  }
+}catch{warn()}
 function save(){try{for(const w of data)if(!w.id)w.id=crypto.randomUUID();localStorage.setItem(key,JSON.stringify(data));scheduleCloud()}catch{warn();return false}render();return true}
 function visible(){return data.filter(w=>(filter<0||filter===w.k)&&(w.en+' '+w.ru).toLowerCase().includes($('q').value.trim().toLowerCase()))}
 function choose(i){filter=filter===i?-1:i;$('q').value='';render()}
@@ -66,6 +73,7 @@ function edit(i=-1){
    if(!confirm('Удалить «'+w.en+'»?'))return
    data.splice(i,1)
    if(!save()){data.splice(i,0,w);return}
+   rememberDeletion(w)
    modal.close();discardLocal(w.photo)
  }
  form.onsubmit=async e=>{
