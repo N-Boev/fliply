@@ -42,6 +42,7 @@ function edit(i=-1){
  <button type="button" id="pickPhoto"><img id="preview" alt="" hidden><span id="photoTitle"></span></button>
  <button type="button" class="link red" id="clearPhoto">Убрать фото</button>
  <label>Контекст <small>по желанию</small><textarea rows="2" maxlength="400" id="context" placeholder="Кто это сказал и в какой сцене?">${esc(w.context||w.example||'')}</textarea></label>
+ <label>Примеры <small>по одному на строку</small><textarea rows="3" id="examples" placeholder="Let’s settle this once and for all.&#10;I quit smoking once and for all.">${esc(w.examples||'')}</textarea></label>
  <button class="dark" id="commitWord">Сохранить</button></form>`+(i<0?'<button class="link" onclick="bulk()">Вставить из заметок</button>':'<button class="link red" id="remove">Удалить слово</button>'))
  modal.scrollTop=0
  const form=$('form'),input=$('photo'),preview=$('preview'),pick=$('pickPhoto'),clear=$('clearPhoto'),commit=$('commitWord'),title=$('photoTitle')
@@ -83,6 +84,8 @@ function edit(i=-1){
    if(!en||!ru)return $('err').textContent='Заполни оба поля'
    if(data.some(x=>x!==w&&same(x,{en,ru})))return $('err').textContent='Такая пара уже есть'
    const next={en,ru,k,id:w.id||crypto.randomUUID(),context}
+   const examples=exampleLines($('examples').value)
+   if(examples.length)next.examples=examples.join('\n')
    commit.disabled=true
    try{
      if(change)next.photo=await newPicture(change)
@@ -109,7 +112,7 @@ let w={en:m[1].trim(),ru:m[2].trim(),k:0}
 if([...data,...a].some(x=>same(x,w)))skip++;else a.push(w)})
 if(bad.length||!a.length)return $('err').textContent=bad.length?'Проверь строки № '+bad.join(', '):skip?'Все пары уже есть':'Вставь список'
 data=a.concat(data);filter=-1;$('q').value='';save();modal.close();notify('Добавлено '+a.length+' · Повторов '+skip)}}
-$('options').onclick=()=>{pop('Мой словарь','<p id="connection" aria-live="polite"></p><button id="update" onclick="checkVersion()">Проверить обновления</button><button class="dark" onclick="bulk()">Вставить из заметок</button><button class="light" id="backup">Скачать копию</button><button class="light" onclick="document.getElementById(\'file\').click()">Загрузить копию</button><input hidden type="file" id="file" accept=".json"><p>В копию входят слова, контекст и фотографии. Храни этот файл в надёжном месте. Загрузка копии добавит недостающие пары, сохранив текущие отметки у совпадающих слов.</p>'+(data.some(w=>w.demo)?'<button id="clear" class="link red">Убрать примеры</button>':''))
+$('options').onclick=()=>{pop('Мой словарь','<p id="connection" aria-live="polite"></p><button id="update" onclick="checkVersion()">Проверить обновления</button><button class="dark" onclick="bulk()">Вставить из заметок</button><button class="light" id="backup">Скачать копию</button><button class="light" onclick="document.getElementById(\'file\').click()">Загрузить копию</button><input hidden type="file" id="file" accept=".json"><p>В копию входят слова, контекст, примеры и фотографии. Храни этот файл в надёжном месте. Загрузка копии добавит недостающие пары, сохранив текущие отметки у совпадающих слов.</p>'+(data.some(w=>w.demo)?'<button id="clear" class="link red">Убрать примеры</button>':''))
 showConnection();cloudMenu();$('backup').onclick=backupBook;$('file').onchange=restoreBook
 if($('clear'))$('clear').onclick=()=>{if(confirm('Убрать демонстрационные слова?')){data=data.filter(w=>!w.demo);modal.close();save()}}}
 $('train').onclick=()=>trainWords()
@@ -127,13 +130,16 @@ step()
 }
 // Keep every token intact, including hyphenated words.
 const cardText=value=>esc(value).replace(/\S+/gu,token=>'<span class="whole">'+token+'</span>')
+function exampleLines(text){
+ return typeof text==='string'?text.split(/\r?\n/).map(line=>line.trim().replace(/^[-–—•](?:\s+|$)/u,'')).filter(Boolean):[]
+}
 let cardObserver
 function showCard(w,onRate){
 const preview=!onRate
 const example=w.context||w.example||''
-pop(preview?'Карточка':'Тренировка','<button id="card" aria-pressed="false"><span class="turner"><span class="side front">'+
+pop(preview?'Карточка':'Тренировка','<div class="cardStage"><button id="card" aria-pressed="false"><span class="turner"><span class="side front">'+
   '<span class="foil" aria-hidden="true">Fliply</span><span class="band"><i>'+cardText(w.en)+'</i></span><span class="hint">Нажми, чтобы перевернуть</span></span>'+
-  '<span class="side back" aria-hidden="true"><span class="art"></span><span class="answerText"><i>'+cardText(w.en)+'</i><i class="translation">'+cardText(w.ru)+'</i>'+(example?'<span class="example">'+cardText(example)+'</span>':'')+'</span></span></span></button><div id="actions"></div>')
+  '<span class="side back" aria-hidden="true"><span class="art"></span><span class="answerText"><i>'+cardText(w.en)+'</i><i class="translation">'+cardText(w.ru)+'</i>'+(example?'<span class="example">'+cardText(example)+'</span>':'')+'</span></span></span></button></div><div id="actions"></div>')
 const card=$('card');if(pictureId(w))card.classList.add('pictured');decorate(card,w)
 function fit(){
  if(!card.isConnected||!card.clientWidth)return
@@ -164,12 +170,32 @@ if(window.ResizeObserver){
  cardObserver.observe(card)
 }
 const actions=$('actions')
+const lines=exampleLines(w.examples)
+let toggle
+if(lines.length){
+ const title=modal.querySelector('.bar h2')
+ title.insertAdjacentHTML('afterend','<button id="examplesToggle" hidden aria-controls="sentences" aria-expanded="false">Примеры</button>')
+ toggle=$('examplesToggle')
+ card.insertAdjacentHTML('afterend','<section hidden id="sentences" tabindex="0" aria-label="Примеры"><h3>'+esc(w.en)+'</h3><ul>'+lines.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul></section>')
+ const panel=$('sentences')
+ toggle.onclick=()=>{
+   const reading=panel.hidden
+   panel.hidden=!reading
+   card.style.visibility=reading?'hidden':''
+   card.inert=reading
+   toggle.setAttribute('aria-expanded',String(reading))
+   toggle.textContent=reading?'← Назад':'Примеры'
+   title.textContent=reading?'Примеры':preview?'Карточка':'Тренировка'
+   if(reading){panel.scrollTop=0;panel.focus({preventScroll:true})}
+ }
+}
 if(preview){
  actions.innerHTML='<button class="light" id="listenWord">Послушать</button><button class="dark" id="editWord">Изменить</button>'
  $('listenWord').onclick=()=>speak(data.indexOf(w))
  $('editWord').onclick=()=>edit(data.indexOf(w))
 }
 function turn(open){
+ if(toggle)toggle.hidden=!open
  card.classList.toggle('reveal',open)
  card.setAttribute('aria-pressed',String(open))
  card.querySelector('.front').setAttribute('aria-hidden',String(open))

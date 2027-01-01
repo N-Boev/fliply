@@ -14,7 +14,7 @@ function statusCloud(text){
   statusText=text
   if($('cloudState'))$('cloudState').textContent=text
 }
-function snapshot(){return data.filter(w=>!w.demo).map(({id,en,ru,k,context,photo,template})=>({id,en,ru,k,context,photo,template:template==='raph'?undefined:template}))}
+function snapshot(){return data.filter(w=>!w.demo).map(({id,en,ru,k,context,examples,photo,template})=>({id,en,ru,k,context,examples,photo,template:template==='raph'?undefined:template}))}
 function scheduleCloud(delay=700){
   if(!client)return
   clearTimeout(scheduled)
@@ -43,7 +43,7 @@ async function syncBook(){
     if(account!==uid||JSON.stringify(data)!==current)return scheduleCloud()
     const merged=mergeBook(baseline,left,rows,deleted)
 
-    const canonical=words=>JSON.stringify(words.map(w=>[w.id,w.en,w.ru,w.k,w.context||"",w.photo,w.template||"raph"]).sort((a,b)=>a[0].localeCompare(b[0])))
+    const canonical=words=>JSON.stringify(words.map(w=>[w.id,w.en,w.ru,w.k,w.context||"",w.examples||"",w.photo,w.template||"raph"]).sort((a,b)=>a[0].localeCompare(b[0])))
     const changed=canonical(merged)!==canonical(rows)
     if(changed){
       try{await syncPictures(uid,merged,rows,'upload')}

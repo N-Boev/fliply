@@ -141,6 +141,7 @@ async function restoreBook(e){
    for(const w of rows){
      if(next.some(x=>same(x,w)))continue
      const entry={id:crypto.randomUUID(),en:w.en,ru:w.ru,k:w.k,demo:w.demo===true,context:typeof w.context==='string'?w.context:''}
+     if(typeof w.examples==='string'&&w.examples)entry.examples=w.examples
      if(w.image)entry.photo=await newPicture(w.image)
      else if(validPic(w.template))entry.template=w.template
      next.push(entry)

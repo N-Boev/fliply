@@ -2,7 +2,7 @@
 function mergeBook(base,local,remote,deleted){
   const index=rows=>new Map(rows.map(w=>[w.id,w]))
   const b=index(base),l=index(local),r=index(remote),out=[],seen=new Set()
-  const equal=(x,y)=>x===y||!!(x&&y&&x.en===y.en&&x.ru===y.ru&&x.k===y.k&&(x.context||'')===(y.context||'')&&x.photo===y.photo&&(x.template||'raph')===(y.template||'raph'))
+  const equal=(x,y)=>x===y||!!(x&&y&&x.en===y.en&&x.ru===y.ru&&x.k===y.k&&(x.context||'')===(y.context||'')&&(x.examples||'')===(y.examples||'')&&x.photo===y.photo&&(x.template||'raph')===(y.template||'raph'))
   function add(w){
     if(!w)return
     const pair=JSON.stringify([w.en.toLowerCase(),w.ru.toLowerCase()])
@@ -19,7 +19,7 @@ function mergeBook(base,local,remote,deleted){
       // Preserve simultaneous translation changes as two cards.
       const merged={...here}
       if(before){
-        for(const field of ['k','en','ru','context']){
+        for(const field of ['k','en','ru','context','examples']){
           if(here[field]===before[field]&&there[field]!==before[field]){if(there[field]===undefined)delete merged[field];else merged[field]=there[field]}
         }
         const image=w=>w.photo||w.template||'raph'
