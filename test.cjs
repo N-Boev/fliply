@@ -90,3 +90,9 @@ test('Photo warning starts at 80% with the bar capped at 100%',()=>{
  assert.equal(meter(1100000000).width,100);assert.equal(meter(1100000000).free,'0 МБ')
  assert.throws(()=>meter(null))
 })
+test('Examples sync independently of ratings and can be cleared',()=>{
+  const edited={...a,examples:'The sky is clear.\nLook at the sky.'}
+  assert.deepEqual(merge([a],[a2],[edited]),[{...edited,k:2}])
+  assert.deepEqual(merge([edited],[a],[edited]),[a])
+  assert.deepEqual(merge([edited],[{...edited,k:2}],[a]),[a2])
+})
