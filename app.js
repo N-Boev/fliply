@@ -42,7 +42,7 @@ function edit(i=-1){
  <button type="button" id="pickPhoto"><img id="preview" alt="" hidden><span id="photoTitle"></span></button>
  <button type="button" class="link red" id="clearPhoto">Убрать фото</button>
  <label>Контекст <small>по желанию</small><textarea rows="2" maxlength="400" id="context" placeholder="Кто это сказал и в какой сцене?">${esc(w.context||w.example||'')}</textarea></label>
- <label>Примеры <small>по одному на строку</small><textarea rows="3" id="examples" placeholder="Let’s settle this once and for all.&#10;I quit smoking once and for all.">${esc(w.examples||'')}</textarea></label>
+ <label>Примеры <small>по одному на строку</small><textarea rows="3" id="examples" placeholder="I’m ready. — Я готов.&#10;Are you ready? — Ты готов?">${esc(w.examples||'')}</textarea></label>
  <button class="dark" id="commitWord">Сохранить</button></form>`+(i<0?'<button class="link" onclick="bulk()">Вставить из заметок</button>':'<button class="link red" id="remove">Удалить слово</button>'))
  modal.scrollTop=0
  const form=$('form'),input=$('photo'),preview=$('preview'),pick=$('pickPhoto'),clear=$('clearPhoto'),commit=$('commitWord'),title=$('photoTitle')
@@ -133,6 +133,16 @@ const cardText=value=>esc(value).replace(/\S+/gu,token=>'<span class="whole">'+t
 function exampleLines(text){
  return typeof text==='string'?text.split(/\r?\n/).map(line=>line.trim().replace(/^[-–—•](?:\s+|$)/u,'')).filter(Boolean):[]
 }
+function exampleItem(line){
+ // Only split before Russian text. Keep English hyphens and dialogue intact.
+ const pair=line.match(/^(.+?)\s*[-–—]\s*([«“"‘'(…\d\s]*[А-Яа-яЁё].*)$/u)
+ const translated=pair&&/[a-z]/i.test(pair[1])&&!/[А-Яа-яЁё]/.test(pair[1])
+ const original=translated?pair[1].trim():line
+ const english=/[a-z]/i.test(original)
+ const main=english?'<strong lang="en">'+esc(original)+'</strong>':esc(original)
+ const translation=translated?'<span class="meaning" lang="ru">'+esc(pair[2])+'</span>':''
+ return '<li>'+main+translation+'</li>'
+}
 let cardObserver
 function showCard(w,onRate){
 const preview=!onRate
@@ -176,7 +186,7 @@ if(lines.length){
  const title=modal.querySelector('.bar h2')
  title.insertAdjacentHTML('afterend','<button id="examplesToggle" hidden aria-controls="sentences" aria-expanded="false">Примеры</button>')
  toggle=$('examplesToggle')
- card.insertAdjacentHTML('afterend','<section hidden id="sentences" tabindex="0" aria-label="Примеры"><h3>'+esc(w.en)+'</h3><ul>'+lines.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul></section>')
+ card.insertAdjacentHTML('afterend','<section hidden id="sentences" tabindex="0" aria-label="Примеры"><h3>'+esc(w.en)+'</h3><ul>'+lines.map(exampleItem).join('')+'</ul></section>')
  const panel=$('sentences')
  toggle.onclick=()=>{
    const reading=panel.hidden
